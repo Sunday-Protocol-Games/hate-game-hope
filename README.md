@@ -2,7 +2,7 @@
 
 **A Humans & Tax Evasion Adventure**
 
-![The title: ABANDON HOPE, ALL YE WHO PARK HERE, over a parking structure at night, with nine levels under it](docs/pictures/title.png)
+<p align="center"><img src="art/cover.jpg" alt="The box. Under a gold title on a curling red parking ticket, an oil painting in deadly earnest: Bea, in a green raincoat that streams out behind her, rides sidesaddle on a silver sedan that’s rearing up on its back wheels, with a traffic cone on its hood like a unicorn’s horn. She looks back, mildly put out, at two winged demons in parking attendants’ uniforms, one of whom is holding out a ticket. A parking structure stands on a crag like a castle. A purple sash in the corner says: The Only 9-Level Animated Parking Series, by David Singer, Over $14.00 Owed." width="520"></p>
 
 It's your twenty-fifth anniversary. At seven o'clock, over the coffee, your husband went to get the car, and said that he'd only be a minute. It's ten o'clock now. It's raining. The restaurant has closed.
 
@@ -29,6 +29,10 @@ It's a picture adventure of the kind that came on seven floppy disks, if you wer
 - **No typing needed.** Tap a thing, and it says what can be done with it. It works on a phone, with a keyboard alone, and with a screen reader
 - You can't get stuck. The game says so, and it's been tested
 - It's free. There's nothing to buy in it, no account and no advertising, and nothing about you leaves your browser. The parking is another matter
+
+![The title: ABANDON HOPE, ALL YE WHO PARK HERE, over a parking structure at night, with nine levels under it](docs/pictures/title.png)
+
+*What was on the box, and what was in it. It was always like that.*
 
 ## Play it
 
