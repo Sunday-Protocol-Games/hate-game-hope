@@ -1,0 +1,156 @@
+/* Copyright 2027 Sunday Protocol Games */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+@font-face {
+  font-family: 'Midway';
+  src: url('content/fonts/midway.woff2') format('woff2');
+  font-display: block;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  height: 100%;
+  background: #000;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font:
+    20px/1.2 'Midway',
+    monospace;
+  font-synthesis: none;
+}
+
+main {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem clamp(0.7rem, 2vw, 1.6rem);
+  background: #00a;
+}
+
+h1 {
+  margin: 0 auto 0 0;
+  font-size: clamp(1.1rem, 1rem + 1vw, 1.6rem);
+  font-weight: normal;
+  line-height: 1.1;
+}
+
+h1 small {
+  display: block;
+  font-size: 1rem;
+  color: #ff5;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.2rem 1rem;
+  border: 2px solid #fff;
+  background: #a00;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #ff5;
+  outline-offset: 2px;
+}
+
+/* The picture is as large as fits. Its squares were a little taller than wide, and they still are. */
+
+.view {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.glass {
+  position: relative;
+  width: min(100cqw, 100cqh * 1.4);
+  aspect-ratio: 1.4;
+}
+
+#screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+/* For thumbs. */
+
+.panel {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1.2rem max(0.8rem, env(safe-area-inset-bottom));
+    touch-action: none;
+  }
+
+  .panel button {
+    min-width: 5rem;
+    min-height: 4rem;
+  }
+}
+
+#stick {
+  position: relative;
+  width: 7.5rem;
+  aspect-ratio: 1;
+  border: 2px solid #aaa;
+  border-radius: 50%;
+  background: #555;
+  touch-action: none;
+}
+
+#knob {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: #a00;
+  border: 2px solid #fff;
+}
+
+/* What the windows say is said here too, for a screen reader. */
+
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-height: 480px) and (pointer: coarse) {
+  main {
+    grid-template: minmax(0, 1fr) / 1fr auto;
+  }
+
+  header {
+    display: none;
+  }
+
+  .panel {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Copyright 2027 Sunday Protocol Games -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abandon Hope, All Ye Who Park Here: A Humans &amp; Tax Evasion Adventure</title>
+    <meta
+      name="description"
+      content="Your husband went to get the car. That was three hours ago, and it was a nine-level parking structure."
+    />
+    <link rel="icon" href="content/art/icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <!-- tools/build.js adds a preload for every module here. -->
+    <script type="module" src="src/page.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>
+          Abandon Hope, All Ye Who Park Here
+          <small>A Humans &amp; Tax Evasion Adventure</small>
+        </h1>
+        <button type="button" id="open-menu">Menu</button>
+      </header>
+      <div class="view">
+        <div class="glass">
+          <canvas
+            id="screen"
+            role="img"
+            aria-label="The picture. What is in it is told in words, below and in the windows."
+          ></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <div id="stick" aria-hidden="true"><i id="knob"></i></div>
+        <div class="buttons">
+          <button type="button" id="second">Say</button>
+          <button type="button" id="fire">Do</button>
+        </div>
+      </div>
+      <div id="status" role="log" aria-label="What has happened"></div>
+    </main>
+  </body>
+</html>

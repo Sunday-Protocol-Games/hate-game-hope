@@ -1,0 +1,16 @@
+{
+  "name": "hope",
+  "version": "0.1.0",
+  "description": "Your husband went to get the car. That was three hours ago, and it was a nine-level parking structure.",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node tools/serve.js",
+    "test": "node --test",
+    "build": "node tools/build.js"
+  }
+}

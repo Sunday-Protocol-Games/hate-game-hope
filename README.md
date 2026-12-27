@@ -1,0 +1,70 @@
+# Abandon Hope, All Ye Who Park Here
+
+**A Humans & Tax Evasion Adventure**
+
+![The title: ABANDON HOPE, ALL YE WHO PARK HERE, over a parking structure at night, with nine levels under it](docs/pictures/title.png)
+
+It's your twenty-fifth anniversary. At seven o'clock, over the coffee, your husband went to get the car, and said that he'd only be a minute. It's ten o'clock now. It's raining. The restaurant has closed.
+
+The car is in Midway Parking, which has nine levels, all of them down.
+
+You're Bea Algieri. You do other people's taxes, and in twenty-six years nobody has got a page two past you. **Go and get him.**
+
+*For mature audiences, 18 and up.\**
+<sub>\*There is nothing in here that would harm a 13-year-old. They just have not suffered enough to enjoy it.</sub>
+
+## What it is
+
+It's a picture adventure of the kind that came on seven floppy disks, if you were lucky, and six of them if you weren't. You walk around in it, you type what you'd like to do, and you die, mostly by being curious.
+
+| | |
+|---|---|
+| ![A dog the size of a van, with three heads, in front of a door](docs/pictures/dog.png) | **He has three heads.** You've got half a lasagna and four breadsticks. That's two things |
+| ![A very tall demon at a desk, with his tail in a knot](docs/pictures/minos.png) | **The Judge of the Dead** wraps his tail once for every level that you're to go down. He had a pope in this morning, and he hasn't been able to get up since |
+| ![A parking ticket with David's face on it, and a remark](docs/pictures/death.png) | **You can die in fifteen ways.** Nothing's ever lost by it, and the designer comes out each time to say something that doesn't help |
+
+- 27 places, nine stamps, 179 points, and one very small cow
+- Sixteen colors. We checked
+- Music: an eight-hundred-year-old tune about the end of the world, as a bossa nova
+- **No typing needed.** Tap a thing, and it says what can be done with it. It works on a phone, with a keyboard alone, and with a screen reader
+- You can't get stuck. The game says so, and it's been tested
+- It's free. There's nothing to buy in it, no account and no advertising, and nothing about you leaves your browser. The parking is another matter
+
+## Play it
+
+```
+npm run dev
+```
+
+Then open <http://localhost:4500/>. You need [Node](https://nodejs.org/) 22 or newer, and nothing else: there are no packages to install.
+
+Stuck? Type `HINT`. It's free, and a dead Roman is glad to be asked. There's a [complete walkthrough](docs/WALKTHROUGH.txt), written as they were in the 1990s, by somebody who took it very seriously.
+
+## Read it
+
+This is a real game in plain JavaScript, small enough to read in an evening, and it's here so that you can. Each of these is one short file:
+
+| If you've ever wondered… | Read |
+|---|---|
+| how a game understands what you type | [`src/engine/parser.js`](src/engine/parser.js) |
+| how somebody finds the way around a table | [`src/world/ground.js`](src/world/ground.js) |
+| how somebody walks *behind* a column in a flat picture | [`src/picture/index.js`](src/picture/index.js) |
+| how sixteen colors can look like forty | [`src/picture/pen.js`](src/picture/pen.js) |
+| how a browser plays a tango out of nothing | [`src/sound/index.js`](src/sound/index.js) |
+| how you test a story | [`test/way.test.js`](test/way.test.js) |
+
+![A garden under one lamp, on a ledge in the dark](docs/pictures/garden.png)
+
+[**How it works**](docs/HOW-IT-WORKS.md) goes through all of it, in the order that we'd have liked to be told. Then change something. Every place is one file in [`content/scenes/`](content/scenes/), and the tests will tell you if you've left a door that opens into traffic. We had.
+
+## Who did it
+
+Designed by David Singer, for Sunday Protocol Games. Published by **Malebolge Interactive Entertainment**, developed by **Good With Computers**, and funded by **Infernal Obligations Unlimited**. Those three don't exist, and we've told them so. AI tools were used in making it.
+
+With thanks to Dante Alighieri, who parked here first.
+
+## License
+
+The code is under the [Apache License 2.0](LICENSE-APACHE-2.0.txt): take it, learn from it, build something. The story, the characters, the pictures, the music and the names are ours, and aren't licensed. [LICENSE.md](LICENSE.md) says which is which.
+
+Copyright 2027 Sunday Protocol Games.

@@ -1,0 +1,57 @@
+# The portraits, as they were asked for. tools/portraits.py asks for the ones that are missing, and tools/face.py makes them into sixteen colors.
+style = """A head-and-shoulders portrait in the exact drawing style of the attached reference sheet: comic ink drawing with firm black outlines, warm hatching and flat color, lively and a little exaggerated, never photographic. ONE person only, the whole head in the frame with a little space above it, head and shoulders filling the picture, seen from the front or slightly turned. The background is completely plain pure white. No words, no letters, no frame, no hands in the picture. Do not draw the man in the reference: it is only for the style. The person is invented and resembles nobody real."""
+
+[[face]]
+id = "bea"
+ask = "Bea, a woman of fifty, an Italian-American tax preparer from the Midwest, dark brown chin-length bob with one gray streak, slim gray rectangular reading glasses, olive skin, laugh lines, a dry and patient look with one eyebrow very slightly raised. A green raincoat over a red dress, and a white scarf."
+[[face]]
+id = "bea_soft"
+ask = "Bea, a woman of fifty, an Italian-American tax preparer from the Midwest, dark brown chin-length bob with one gray streak, slim gray rectangular reading glasses, olive skin, laugh lines. She is looking at somebody she loves, with wet eyes and a small, brave, crooked smile. A green raincoat over a red dress, and a white scarf."
+[[face]]
+id = "dan"
+ask = "Dan, a man of fifty-two, soft and kind and tired, round face, thinning black hair going gray, clean-shaven with a shadow, big ears, brown eyes with bags under them, trying to smile and not managing it. A navy blue suit jacket, a pale blue shirt, and a loosened red tie."
+[[face]]
+id = "dan_smile"
+ask = "Dan, a man of fifty-two, soft and kind and tired, round face, thinning black hair going gray, clean-shaven with a shadow, big ears, brown eyes with bags under them, smiling with relief, his eyes wet. A navy blue suit jacket, a pale blue shirt, and a loosened red tie."
+[[face]]
+id = "virgil"
+ask = "Virgil, a Roman poet who has been dead for two thousand years and is rather gray about it: long noble pale gray face, big Roman nose, short curled white hair with a green laurel wreath, a courteous and faintly lost expression. A white toga, and a modern blue lanyard with a blank badge around his neck."
+[[face]]
+id = "charon"
+ask = "Charon, an extremely old ferryman, wild white beard and eyebrows, red-rimmed glowing eyes, leathery grayish skin, bored to death. A navy blue bus driver's cap and a yellow rain slicker."
+[[face]]
+id = "minos"
+ask = "Minos, a huge dignified demon with dark red skin, great curved black ram's horns, a square black beard in Bronze Age curls, small round spectacles low on his nose, a grave judge's look. He wears a smart burgundy hotel valet's jacket with gold braid and a small pillbox hat between the horns."
+[[face]]
+id = "francesca"
+ask = "Francesca, an Italian noblewoman of about thirty from the thirteenth century, long red hair blown sideways by a very strong wind, green eyes, rosy cheeks, radiant and exasperated at once. A deep blue medieval gown, and a white silk headscarf flying."
+[[face]]
+id = "swift"
+ask = "An Irish dean and satirist of the 1720s, about sixty, heavy dark eyebrows, a double chin, a big gray powdered wig, black clerical gown with white bands at the throat, an expression of three hundred years of despair at other people."
+[[face]]
+id = "gulliver"
+ask = "A shipwrecked English ship's surgeon of 1700, about forty, sunburned long face, brown hair tied back, a torn white shirt and a brown coat, very thin ropes the thickness of thread crossing his shoulders, anxious to be polite."
+[[face]]
+id = "farinata"
+ask = "Farinata, a proud Florentine nobleman and soldier of the thirteenth century, about sixty, hawk nose, iron-gray cropped hair, chin lifted in tremendous disdain, one eyebrow up. A crimson cloak over chain mail. A warm orange firelight from below."
+[[face]]
+id = "minotaur"
+ask = "A Minotaur: the massive head of a brown bull with long horns and big wet gentle worried eyes, a brass ring in his nose, on a man's broad shoulders in a pale yellow short-sleeved office shirt with a brown tie."
+[[face]]
+id = "faustus"
+ask = "Doctor Faustus, a brilliant German scholar of about 1590 who never reads instructions, fifty, a pointed brown beard, wild eyebrows, a black velvet scholar's cap, a white ruff and a black gown, indignant and embarrassed at once."
+[[face]]
+id = "mephisto"
+ask = "Mephistopheles, a slim, tired, courteous demon with ash-gray violet skin, small neat black horns, slicked black hair, sad intelligent golden eyes, in a perfectly cut charcoal three-piece suit with a dark green tie, like a very good lawyer who warned you."
+[[face]]
+id = "candide"
+ask = "Candide, a kind, open-faced young man of the 1750s, about twenty-five, sandy blond hair tied back, freckles, soil on one cheek, a straw gardening hat, a patched pale green coat, cheerful in the way of somebody who has been through every possible thing."
+[[face]]
+id = "bottom"
+ask = "The night attendant of the lowest level of Hell: a colossal ancient demon with pale ice-blue skin, frost in his eyebrows and on his great curling horns, a heavy gentle melancholy face, enormous tired blue eyes, one tear frozen on his cheek. He wears a small old-fashioned parking attendant's cap, much too small, and a gray wool scarf."
+[[face]]
+id = "angel"
+ask = "A terrifying angel of the old paintings on an emergency service call: a stern beautiful ageless face with dark brown skin, blazing white eyes with no pupils, short white hair like flame, huge white wings folded behind the shoulders, golden breastplate, and a bright orange maintenance vest over it, profoundly bored."
+[[face]]
+id = "geryon"
+ask = "Geryon: a smooth, handsome, extremely honest-looking middle-aged man's face with a warm trustworthy smile and perfectly combed silver hair, a brass-buttoned maroon elevator operator's uniform with a high collar, and where his neck meets the collar, glittering green and gold reptile scales."

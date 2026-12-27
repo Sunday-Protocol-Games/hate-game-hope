@@ -1,0 +1,337 @@
+===============================================================================
+
+      A B A N D O N   H O P E ,   A L L   Y E   W H O   P A R K   H E R E
+
+                      A Humans & Tax Evasion Adventure
+
+                    THE COMPLETE WALKTHROUGH, version 1.0
+                             for game version 0.1.0
+
+===============================================================================
+
+CONTENTS
+
+   1. Before you start
+   2. The walkthrough: Act One, the street to the river
+   3. The walkthrough: Act Two, Minos to the gate
+   4. The walkthrough: Act Three, the tombs to the bottom
+   5. The walkthrough: Dan
+   6. Every point (all 179 of them)
+   7. Every way to die (all 15 of them)
+   8. Cheat codes
+   9. Legal
+
+
+===============================================================================
+1. BEFORE YOU START
+===============================================================================
+
+SPOILERS. This gives away everything, including the end. The end is good. If
+you haven't seen it, please type HINT instead, as often as you like. The hints
+are free, and they start out vague on purpose.
+
+- Lines that begin with > are what to type. Capitals don't matter.
+- You never have to stand in the right place. Bea walks there herself.
+- You CANNOT get stuck. There is no way to lose something that you will need;
+  you can always go back up for what you missed. Death puts you back to a
+  moment before.
+- You can do all of this without typing, too. Tap a thing in the picture, or
+  "Do ...", and choose. Where somebody wants a word, there are words to choose
+  from, and some of them are wrong.
+
+
+===============================================================================
+2. ACT ONE: THE STREET TO THE RIVER
+===============================================================================
+
+HALFWAY STREET
+
+   > take umbrella
+   > take newspaper
+   > push button
+   > go in
+
+  Don't go near the ramp for cars. You'll find out why, and so did I.
+
+THE GATE
+
+   > go down
+
+  The hole on the right is a hole.
+
+LEVEL 1: THE COLUMNS
+
+   > go down
+   > go down
+   > go down
+
+  Yes, three times. The leopard, the lion and the wolf each turn you back, and
+  the third time you back into Virgil. He's with you from here on.
+
+   > go to the booth
+
+THE BOOTH
+
+   > take thermos
+   > look at tickets
+   > go out
+
+  Neither is needed to finish. Take the thermos. Trust me on the thermos.
+
+LEVEL 1: LIMBO
+
+   > go to the waiting room
+   > read the poem
+   > say park
+   > go out
+
+  STAMP 1, and the obol. The word is PARK. They were all dead before cars.
+
+THE WAY DOWN TO 2
+
+   > go down
+   > give coin to charon
+
+
+===============================================================================
+3. ACT TWO: MINOS TO THE GATE
+===============================================================================
+
+LEVEL 2: MINOS
+
+   > tell minos to judge himself
+   > go through the doorway
+
+  Pulling the tail does nothing, though everybody tries.
+
+LEVEL 2: THE WIND
+
+   > put umbrella in fan
+   > go down
+
+  STAMP 2, and the book. Do NOT open the umbrella. (All right, open it once.)
+
+LEVEL 3: THE DOG
+
+   > open box
+   > give lasagna to dog
+   > give breadsticks to dog
+   > pet dog
+   > go through the door
+
+  Two heads want feeding. The third one doesn't want food.
+
+LEVEL 3: ROOM 3
+
+   > read the proposal
+   > move the other expedients
+   > go down
+
+  STAMP 3. If you move the Proposal itself, they'll pass that as well.
+
+LEVEL 4: CARTS
+
+   > look in coin return
+   > go to the door to 5
+
+LEVEL 5: COMPACT
+
+   > search the coat pocket
+   > read the citation
+   > go on
+
+  STAMP 4, which you can't see, and a very small cow, which you can.
+
+LEVEL 5: THE RAMP
+
+   > read the book
+
+  Now the game asks you what the Queen says. There is NO wrong answer. Type
+  whatever you think that she'd say. Remember what you typed.
+
+   > Tell me anyway
+
+  STAMP 5.
+
+   > go down
+
+LEVEL 6: THE GATE OF DIS
+
+   > push the intercom
+   > go through the gate
+
+  You need five stamps for the intercom to work. Don't look at the monitor. If
+  you missed the newspaper on the street, there's one on the table here.
+
+
+===============================================================================
+4. ACT THREE: THE TOMBS TO THE BOTTOM
+===============================================================================
+
+LEVEL 6: THE TOMBS
+
+   > give newspaper to farinata
+   > go through the green doorway
+
+  STAMP 6. The part that says ON FIRE is on fire.
+
+LEVEL 7: THE WOOD
+
+   > take the little tree
+   > take the little tree
+   > go through the brown doorway
+
+  Twice, because the first time is rude.
+
+LEVEL 7: THE MAZE
+
+   > give cow to minotaur
+   > push the button on his keys
+   > go to the elevator
+
+  STAMP 7. Give him the cow BEFORE you go anywhere near him.
+
+THE ELEVATOR
+
+   > say one
+
+  He always lies. You want Eight, so ask for anything that isn't Eight. (Seven
+  only opens the door again.)
+
+LEVEL 8: THE OFFICE
+
+   > hang up the tree
+   > go to ditch four
+
+LEVEL 8: DITCH FOUR
+
+   > take soda
+   > open the filing cabinet
+   > go to ditch seven
+
+  Talk to him, too. He'll be so pleased.
+
+LEVEL 8: DITCH SEVEN
+
+   > give the parchment to faustus
+   > go out
+
+  STAMP 8, and page two. Don't sign anything.
+
+A GARDEN
+
+   > take the tomato plant
+   > go down
+
+LEVEL 9: THE ICE
+
+   > go toward the wind
+
+  If you use the arrow keys, follow the cones.
+
+LEVEL 9: THE BOTTOM
+
+   > ask him how he is
+
+  STAMP 9, the last one. This is my favorite puzzle in the game, and it isn't
+  one. HOW ARE YOU works, and so does ARE YOU OK.
+
+   > go to the car
+
+
+===============================================================================
+5. DAN
+===============================================================================
+
+   > sit down
+   > open thermos
+   > wait
+   > wait
+   > wait
+
+  He asks you to let him get to the end of it. Let him.
+
+  Then it's your turn, and whatever you type is right. I won't tell you what I
+  typed. For the sake of completeness:
+
+   > hold his hand
+   > go home
+
+THE EXIT
+
+   > put ticket in machine
+   > go out
+
+  That's it. That's the end. Call somebody.
+
+
+===============================================================================
+6. EVERY POINT
+===============================================================================
+
+  Nine stamps, at 10 each ....................................  90
+  The umbrella ................................................   3
+  The newspaper from the box ..................................   2
+  A ticket ....................................................   5
+  Meeting Virgil ..............................................   5
+  The thermos .................................................   3
+  Reading the tickets on the board ............................   5
+  Untangling Minos ............................................   5
+  The dog .....................................................   5
+  A quarter ...................................................   2
+  Assistance ..................................................   5
+  The little tree .............................................   3
+  Getting to Eight without asking for it ......................   5
+  Hanging the tree up .........................................   3
+  The soda ....................................................   2
+  Page one ....................................................   5
+  The tomato plant ............................................   3
+  Pouring the coffee ..........................................   3
+  Letting him finish ..........................................  10
+  Answering ...................................................  10
+  No charge ...................................................   5
+                                                              ----
+                                                               179
+
+
+===============================================================================
+7. EVERY WAY TO DIE
+===============================================================================
+
+  The street ........ walk under the barrier
+  The gate .......... walk into the hole, or jump
+  Limbo ............. push the vending machine three times
+  The river ......... swim
+  The wind .......... open the umbrella
+  The dog ........... push him, or try to get by him twice
+  Carts ............. walk into the traffic
+  The gate of Dis ... look at the monitor
+  The tombs ......... walk onto the part that's on fire
+  The maze .......... push the Minotaur, or try to get by him twice
+  The elevator ...... ask for Eight
+  The office ........ smell the smell
+  Ditch Seven ....... sign the contract
+  The ice ........... fall in
+  The bottom ........ walk under the wings
+
+
+===============================================================================
+8. CHEAT CODES
+===============================================================================
+
+Type these on the line, at any time once the game has begun.
+
+  MIDWAY 2 to MIDWAY 9   Takes you to that level, with everything in your purse
+                         that you'd have by then.
+  HELLO DAVID            He says something. It doesn't help.
+
+
+===============================================================================
+9. LEGAL
+===============================================================================
+
+This walkthrough may be posted anywhere, as long as nobody changes it and
+nobody charges for it. If you paid for this, you've been had, and you should
+get the ticket validated.
+
+Copyright 2027 Sunday Protocol Games. All rights reserved.
