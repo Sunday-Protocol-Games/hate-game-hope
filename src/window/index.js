@@ -4,7 +4,11 @@
 import { ORDER } from '../../content/art/faces.js';
 
 const FACE = [88, 104];
-const SHEET = new URL('../../content/art/faces.png', import.meta.url).href;
+const SHEETS = {
+  old: new URL('../../content/art/faces.png', import.meta.url).href,
+  new: new URL('../../content/remaster/faces.webp', import.meta.url).href,
+};
+const FINER = 2; // the new portraits have this many times as many dots, each way
 
 /** Puts words into an element. *Stars* are for a title or a stress, and a new line is a new line. */
 export function write(element, text) {
@@ -29,13 +33,15 @@ export function make(name, properties = {}, ...inside) {
  */
 export class Windows {
   #root;
-  #sheet = new Image();
+  #sheets = { old: new Image(), new: new Image() };
+  #look = 'old';
+  #face = null; // the portrait that's showing
   #open = null;
   #closedAt = -Infinity;
 
   constructor(root) {
     this.#root = root;
-    this.#sheet.src = SHEET;
+    for (const [look, sheet] of Object.entries(this.#sheets)) sheet.src = SHEETS[look];
   }
 
   /** Just now: whoever's pressing Enter to get through a conversation often does it once too many. */
@@ -52,7 +58,15 @@ export class Windows {
   }
 
   async ready() {
-    await this.#sheet.decode();
+    await Promise.all(Object.values(this.#sheets).map((sheet) => sheet.decode()));
+  }
+
+  /** 'new' or 'old', for the portraits. The one that's showing changes too. */
+  setLook(look) {
+    this.#look = look;
+    if (!this.#face?.canvas.isConnected) return;
+    const { canvas, face } = this.#face;
+    canvas.replaceWith(this.#portrait(face));
   }
 
   /**
@@ -153,12 +167,14 @@ export class Windows {
   }
 
   #portrait(face) {
-    const [wide, high] = FACE;
+    const [wide, high] = FACE.map((side) => side * (this.#look === 'new' ? FINER : 1));
     const canvas = make('canvas', { width: wide, height: high, className: 'face' });
     canvas.setAttribute('aria-hidden', 'true');
+    const from = ORDER.indexOf(face) * wide;
     canvas
       .getContext('2d')
-      .drawImage(this.#sheet, ORDER.indexOf(face) * wide, 0, wide, high, 0, 0, wide, high);
+      .drawImage(this.#sheets[this.#look], from, 0, wide, high, 0, 0, wide, high);
+    this.#face = { canvas, face };
     return canvas;
   }
 }

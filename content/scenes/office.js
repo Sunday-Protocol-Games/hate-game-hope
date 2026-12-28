@@ -3,7 +3,7 @@
 import { door, sign } from '../art/building.js';
 import { breathing, dressed } from '../art/crowd.js';
 
-const staff = [
+export const staff = [
   breathing(dressed('seated', 'nRrgkWnkY')),
   breathing(dressed('seated', 'YRrckWdkm')),
   breathing(dressed('seated', 'kRrmkWbkY')),

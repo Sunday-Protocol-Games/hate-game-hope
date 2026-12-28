@@ -4,8 +4,8 @@
 
                       A Humans & Tax Evasion Adventure
 
-                    THE COMPLETE WALKTHROUGH, version 1.0
-                             for game version 0.1.0
+                    THE COMPLETE WALKTHROUGH, version 1.1
+                             for game version 0.2.0
 
 ===============================================================================
 
@@ -35,7 +35,11 @@ are free, and they start out vague on purpose.
 - You CANNOT get stuck. There is no way to lose something that you will need;
   you can always go back up for what you missed. Death puts you back to a
   moment before.
-- You can do all of this without typing, too. Tap a thing in the picture, or
+- There are two versions in the box, the new one and the one from 1990, and F8
+  (or the button in the corner) goes from one to the other. Everything in here
+  is right for both. I have checked it in both. The parking fee is the same.
+- You can do all of this without typing, too. Click on the ground to walk
+  there. Click or tap a thing in the picture, or
   "Do ...", and choose. Where somebody wants a word, there are words to choose
   from, and some of them are wrong.
 

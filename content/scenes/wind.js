@@ -86,8 +86,8 @@ export function paint(pen, game) {
 export const people = (game, time) =>
   game.is('fan')
     ? [
-        { drawings: lovers[0], x: 134, y: 126 },
-        { drawings: lovers[1], x: 160, y: 126, mirrored: true },
+        { drawings: lovers[0], x: 134, y: 126, near: 130 },
+        { drawings: lovers[1], x: 160, y: 126, near: 130, mirrored: true },
       ]
     : [
         {

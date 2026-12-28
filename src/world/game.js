@@ -6,6 +6,8 @@ import { findRule } from '../engine/rules.js';
 import { Ground, isInside } from './ground.js';
 
 const SPEED = [62, 40]; // squares a second, across and down: down is farther away
+const SLIDES = [0, 0.4, -0.4, 0.8, -0.8, 1.15, -1.15]; // how far a push may be turned by a wall, in radians
+const AROUND = 60; // squares. She walks this much farther than you'd meant, to get around something
 const FEE = { first: 14, each: 0.75, every: 15 }; // dollars, dollars, and seconds
 
 /**
@@ -25,6 +27,7 @@ export class Game {
   #events = [];
   #way = [];
   #then = null;
+  #around = null; // the way around what a push has run into: points, or none if there's no way
   #before = null;
   heading = null; // which way the keys are pushing her
   isWalking = false;
@@ -82,8 +85,14 @@ export class Game {
     if (!this.isWalking) this.#arrive();
   }
 
+  /** Where she's on her way to, if anywhere. */
+  get goal() {
+    return this.#way.at(-1) ?? null;
+  }
+
   /** The keys: -1, 0 or 1 across, and down. */
   push(across, down) {
+    this.#around = null;
     if (!across && !down) {
       if (this.heading) this.isWalking = false;
       this.heading = null;
@@ -96,6 +105,7 @@ export class Game {
   }
 
   halt() {
+    this.#around = null;
     this.#way = [];
     this.#then = null;
     this.heading = null;
@@ -280,13 +290,19 @@ export class Game {
   }
 
   #walkOn(seconds) {
+    this.#follow(this.#way, seconds);
+    if (!this.#way.length) this.#arrive();
+  }
+
+  /** From point to point, for as long as there's time. Those that she has passed are taken off the list. */
+  #follow(points, seconds) {
     let left = seconds;
-    while (left > 0 && this.#way.length) {
-      const [x, y] = [this.#way[0][0] - this.state.x, this.#way[0][1] - this.state.y];
+    while (left > 0 && points.length) {
+      const [x, y] = [points[0][0] - this.state.x, points[0][1] - this.state.y];
       const needs = Math.hypot(x / SPEED[0], y / SPEED[1]);
       this.#face(x, y);
       if (needs <= left) {
-        [this.state.x, this.state.y] = this.#way.shift();
+        [this.state.x, this.state.y] = points.shift();
         left -= needs;
       } else {
         this.state.x += (x * left) / needs;
@@ -294,25 +310,11 @@ export class Game {
         left = 0;
       }
     }
-    if (!this.#way.length) this.#arrive();
   }
 
   #pushOn(seconds) {
-    const [across, down] = this.heading;
-    const slower = across && down ? Math.SQRT1_2 : 1;
-    this.#face(across * 1.2, down);
-    const [x, y] = [
-      this.state.x + across * SPEED[0] * seconds * slower,
-      this.state.y + down * SPEED[1] * seconds * slower,
-    ];
-    // Along the wall, if not through it.
-    const to = [
-      [x, y],
-      [x, this.state.y],
-      [this.state.x, y],
-    ].find(([one, other]) => this.ground.canStand(one, other));
-    this.isWalking = Boolean(to) && (to[0] !== this.state.x || to[1] !== this.state.y);
-    if (to) [this.state.x, this.state.y] = to;
+    if (this.#around?.length) this.#follow(this.#around, seconds);
+    else this.#stepOn(seconds);
     const danger = this.ground.dangerAt(this.state.x, this.state.y);
     if (danger) {
       this.die(danger.death);
@@ -324,6 +326,74 @@ export class Game {
     if (!exit) return;
     this.halt();
     this.leaveBy(exit);
+  }
+
+  #stepOn(seconds) {
+    const [across, down] = this.heading;
+    const slower = across && down ? Math.SQRT1_2 : 1;
+    this.#face(across * 1.2, down);
+    const by = [across * SPEED[0] * seconds * slower, down * SPEED[1] * seconds * slower];
+    const to = this.ground.canStand(this.state.x, this.state.y)
+      ? this.#along(by)
+      : this.ground.nearest(this.state.x, this.state.y); // something was put down where she stood
+    if (to) {
+      [this.state.x, this.state.y] = to;
+      this.#around = null;
+    } else this.#around ??= this.#wayAround();
+    this.isWalking = Boolean(to) || this.#around.length > 0;
+  }
+
+  /**
+   * She has walked right up against something flat, such as a ticket machine. If the floor goes on behind it, not too far
+   * around, she takes that way: nobody who's holding down an arrow has meant "and stop at the ticket machine". It never
+   * leads through a danger or a door.
+   */
+  #wayAround() {
+    const [across, down] = this.heading;
+    const { x, y } = this.state;
+    for (let far = 6; far <= AROUND * 2; far += 6) {
+      const goal = [x + across * far, y + down * far * 0.6];
+      if (!this.ground.canStand(...goal) || this.ground.dangerAt(...goal)) continue;
+      const points = this.ground.way([x, y], goal);
+      let [long, last] = [0, [x, y]];
+      for (const point of points) {
+        long += Math.hypot(point[0] - last[0], point[1] - last[1]);
+        last = point;
+      }
+      if (last[0] !== goal[0] || last[1] !== goal[1]) continue; // it's on an island
+      if (long > far + AROUND) return [];
+      return this.#meetsExit([[x, y], ...points]) ? [] : points;
+    }
+    return [];
+  }
+
+  #meetsExit(points) {
+    const areas = (this.scene.exits ?? []).map(({ area }) => area).filter(Boolean);
+    return points.slice(1).some(([toX, toY], at) => {
+      const [x, y] = points[at];
+      for (let part = 0; part <= 1; part += 0.05)
+        if (areas.some((area) => isInside(area, x + (toX - x) * part, y + (toY - y) * part)))
+          return true;
+      return false;
+    });
+  }
+
+  /**
+   * Where a push takes her: straight on, or else along whatever is in the way. A wall may run at any slant, so she tries
+   * a little to each side first, and then more. Null if there's only wall. She slides along a wall, and never into a danger:
+   * for that, she has to be steered there.
+   */
+  #along([x, y]) {
+    for (const turn of SLIDES) {
+      const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+      // Slower the more she's turned, as anybody is who's leaning on a wall.
+      const to = [
+        this.state.x + (x * cos - y * sin) * cos,
+        this.state.y + (x * sin + y * cos) * cos,
+      ];
+      if (this.ground.canStand(...to) && !(turn && this.ground.dangerAt(...to))) return to;
+    }
+    return null;
   }
 
   /** `stops` says why not, if there's a reason. */

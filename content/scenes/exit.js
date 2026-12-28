@@ -3,7 +3,9 @@
 import { car, hall, sign } from '../art/building.js';
 import { breathing, dressed, wearing } from '../art/crowd.js';
 
-const attendant = breathing(wearing(dressed('standing', 'llldgWkkY'), 'ggggggg\nggggggggk', 4, 0));
+export const attendant = breathing(
+  wearing(dressed('standing', 'llldgWkkY'), 'ggggggg\nggggggggk', 4, 0),
+);
 
 /** The way out, which is at the bottom, and is also at the top. */
 export function paint(pen, game) {

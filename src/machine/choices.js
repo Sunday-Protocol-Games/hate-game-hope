@@ -21,6 +21,7 @@ export function thingsHere(game) {
 
 /** What's at a square of the picture. The smallest thing wins, since it's usually in front of a larger one. */
 export function thingAt(game, x, y) {
+  const canWalk = game.ground.canStand(x, y);
   const { things, exits } = thingsHere(game);
   const guide = game.scene.guide;
   const all = [
@@ -29,7 +30,10 @@ export function thingAt(game, x, y) {
       area: thing.area ?? (thing.isHere && guide ? [guide[0] - 9, guide[1] - 30, 18, 32] : null),
     })),
     ...exits.map((exit) => ({ ...exit, isExit: true, area: exit.picture ?? exit.area })),
-  ].filter(({ area }) => area && isInside(area, x, y));
+  ].filter(
+    // What covers the whole floor (forty people with carts) mustn't be in the way of walking on it.
+    ({ area, isAllOver }) => area && !(isAllOver && canWalk) && isInside(area, x, y),
+  );
   return all.sort((one, other) => size(one.area) - size(other.area))[0] ?? null;
 }
 

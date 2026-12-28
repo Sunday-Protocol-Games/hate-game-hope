@@ -24,15 +24,24 @@ It's a picture adventure of the kind that came on seven floppy disks, if you wer
 | ![A parking ticket with David's face on it, and a remark](docs/pictures/death.png) | **You can die in fifteen ways.** Nothing's ever lost by it, and the designer comes out each time to say something that doesn't help |
 
 - 27 places, nine stamps, 179 points, and one very small cow
-- Sixteen colors. We checked
+- **Two versions in one.** It starts in the new one, repainted and with an orchestra. The button that says *1990* goes back to sixteen colors (we checked) and to a band that's one small chip doing its best. It doesn't miss a beat
 - Music: an eight-hundred-year-old tune about the end of the world, as a bossa nova
-- **No typing needed.** Tap a thing, and it says what can be done with it. It works on a phone, with a keyboard alone, and with a screen reader
+- **No typing needed.** Click where you'd like to be, and she walks there. Click or tap a thing, and it says what can be done with it. It works on a phone, with a keyboard alone, and with a screen reader
 - You can't get stuck. The game says so, and it's been tested
 - It's free. There's nothing to buy in it, no account and no advertising, and nothing about you leaves your browser. The parking is another matter
 
 ![The title: ABANDON HOPE, ALL YE WHO PARK HERE, over a parking structure at night, with nine levels under it](docs/pictures/title.png)
 
 *What was on the box, and what was in it. It was always like that.*
+
+## Then, and now
+
+| 1990 | The new version |
+|---|---|
+| ![The Judge of the Dead in sixteen colors](docs/pictures/minos-1990.png) | ![The same room, repainted, with firelight on the bricks](docs/pictures/minos-new.png) |
+| ![Two people in a car, made of very large squares](docs/pictures/car-1990.png) | ![The same two people, and you can see what they're thinking](docs/pictures/car-new.png) |
+
+The new pictures know nothing about the game. The old one is still being drawn underneath, where nobody sees it, and it's the old one that knows what's in front of what. So it is with most remasters, and with a good many people.
 
 ## Play it
 
@@ -54,6 +63,8 @@ This is a real game in plain JavaScript, small enough to read in an evening, and
 | how somebody finds the way around a table | [`src/world/ground.js`](src/world/ground.js) |
 | how somebody walks *behind* a column in a flat picture | [`src/picture/index.js`](src/picture/index.js) |
 | how sixteen colors can look like forty | [`src/picture/pen.js`](src/picture/pen.js) |
+| how a remaster is laid over a game that doesn't know it has one | [`src/picture/remaster.js`](src/picture/remaster.js) |
+| how to change orchestras in the middle of a bar | [`src/sound/orchestra.js`](src/sound/orchestra.js), [`art/score.toml`](art/score.toml) |
 | how a browser plays a tango out of nothing | [`src/sound/index.js`](src/sound/index.js) |
 | how you test a story | [`test/way.test.js`](test/way.test.js) |
 

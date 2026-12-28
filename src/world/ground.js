@@ -88,6 +88,12 @@ export class Ground {
     return this.#straighten([from, ...points]).slice(1);
   }
 
+  /** The nearest place to stand, for whoever isn't in one. */
+  nearest(x, y) {
+    const at = this.#nearest([x, y]);
+    return at < 0 ? null : middleOf(at);
+  }
+
   #nearest([x, y]) {
     let [best, least] = [-1, Infinity];
     for (let at = 0; at < this.free.length; at++) {

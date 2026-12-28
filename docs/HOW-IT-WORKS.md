@@ -12,7 +12,7 @@ src/
   engine/   understanding a typed line, and choosing the rule that answers it
   world/    the game itself, without a screen: walking, rules, points, dying
     places/ what can be done in each place
-  picture/  sixteen colors, a pen, and a canvas
+  picture/  sixteen colors, a pen, and a canvas; and the remaster, which lies on top
   sound/    the music and the noises, made on the spot
   window/   the windows with words in them
   machine/  joins all of that to a keyboard, a mouse, a thumb and a screen reader
@@ -53,6 +53,18 @@ It's in `pen.js` too. `ink('dl', 4)` is dark gray with four squares in every six
 ### …how somebody walks behind a column
 
 Every square of the picture has a second number, which nobody sees: how near it is. `near(142)` says that what's drawn next stands on the floor at row 142. When Bea's feet are above that row, she's farther away, so those squares stay in front of her. That's all of it: see `pose` in [`src/picture/index.js`](../src/picture/index.js).
+
+### …how a game gets new graphics without being told
+
+Press F8 in the game, and everything's as it was in 1990; press it again, and it isn't. Read [`src/picture/remaster.js`](../src/picture/remaster.js). Nothing in the story knows about it.
+
+There's a painting of every place, twice as fine as the old picture. The old picture is still made, out of sight, because it has two things that the painting doesn't: the hidden numbers that say what's in front of what, and the truth about what has changed. A place can have several paintings (the gate shut, the gate open), and [`content/remaster/paintings.js`](../content/remaster/paintings.js) says which state of the game each of them shows. For every spot on the screen, the game looks for a painting whose *old* picture is the same there as the old picture of this moment. So a gate can be open and an umbrella gone, though nobody ever painted the two together. If there's no such painting, you see the old squares, and that's how you know that you've got one to paint: `test/remaster.test.js` walks through the whole game and looks for that.
+
+To add one: put the state in `paintings.js`, run `node tools/states.js` for the old picture, paint over it, save it in `art/remaster/`, and run `python3 -I tools/remaster.py`.
+
+### …how two bands can share a tune
+
+The orchestra ([`src/sound/orchestra.js`](../src/sound/orchestra.js)) plays recordings that `tools/orchestra.py` made from the very notes that the old band plays, at the very same speed. So at any moment, "how far into the tune are we?" has one answer for both, and whoever takes over begins there. The old band goes on until the new one is really playing: fetching a recording takes a moment, and silence is the one thing that everybody would notice.
 
 ### …how a computer plays a tune
 

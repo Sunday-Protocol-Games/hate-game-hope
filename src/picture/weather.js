@@ -15,20 +15,26 @@ const KINDS = {
 
 /** Draws what the air is doing onto `colors`. At time 0 it hangs where it is, for whoever wants stillness. */
 export function blow(kind, time, colors) {
+  fall(kind, time, 1, (x, y, color) => (colors[y * WIDTH + x] = color));
+}
+
+/** Calls `dot(x, y, color)` for everything in the air, in a picture that's `finer` times as fine as the old one. */
+export function fall(kind, time, finer, dot) {
   const { count, colors: letters, long, across, down, isFlat } = KINDS[kind];
+  const [wide, high] = [WIDTH * finer, HEIGHT * finer];
   const next = shuffler(17);
-  for (let drop = 0; drop < count; drop++) {
+  for (let drop = 0; drop < count * finer; drop++) {
     const speed = 0.7 + next() * 0.6;
-    const x = wrap(next() * WIDTH + across * speed * time, WIDTH);
-    const y = wrap(next() * HEIGHT + down * speed * time, HEIGHT);
+    const x = wrap(next() * wide + across * finer * speed * time, wide);
+    const y = wrap(next() * high + down * finer * speed * time, high);
     const color = numberOf[letters[drop % letters.length]];
-    for (let at = 0; at < long; at++) {
+    for (let at = 0; at < long * finer; at++) {
       const column = wrap(
         Math.round(x + (isFlat ? at : (at * across) / Math.abs(down || 1))),
-        WIDTH,
+        wide,
       );
       const row = Math.round(y + (isFlat ? 0 : at));
-      if (row < HEIGHT) colors[row * WIDTH + column] = color;
+      if (row < high) dot(column, row, color);
     }
   }
 }

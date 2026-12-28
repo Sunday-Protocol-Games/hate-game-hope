@@ -5,6 +5,7 @@ import { blow } from './weather.js';
 import { eachBlock, LETTER_WIDTH } from './letters.js';
 import { numberOf, RGBA } from './palette.js';
 import { HEIGHT, Squares, WIDTH } from './pen.js';
+import { blowFiner, FINER, labelFiner, mix } from './remaster.js';
 
 export const TOP = 10; // squares above the picture, for the line with the score
 export const FOOT = 14; // and below it, for what is typed
@@ -33,25 +34,42 @@ export function pose(squares, people, onto) {
   }
 }
 
-/** The screen: a scene, which paints itself, and whoever is in it. */
+/**
+ * The screen: a scene, which paints itself, and whoever is in it. With `finer` dots (see remaster.js) it shows those, and
+ * the old picture goes on underneath, for whoever would like it back.
+ */
 export class Picture {
+  #canvas;
   #context;
-  #image;
-  #pixels;
+  #images = new Map(); // one for each fineness
   #scene = new Squares();
   #frame = new Squares();
   #strokes = [];
   #painted = 0;
+  #finer = null;
+  #fineness = 0;
 
   constructor(canvas) {
-    [canvas.width, canvas.height] = SIZE;
+    this.#canvas = canvas;
     this.#context = canvas.getContext('2d', { alpha: false });
-    this.#image = this.#context.createImageData(WIDTH, HEIGHT);
-    this.#pixels = new Uint32Array(this.#image.data.buffer);
+    this.#setFineness(1);
+  }
+
+  #setFineness(fineness) {
+    if (this.#fineness === fineness) return;
+    this.#fineness = fineness;
+    [this.#canvas.width, this.#canvas.height] = SIZE.map((side) => side * fineness);
+    if (this.#images.has(fineness)) return;
+    const image = this.#context.createImageData(WIDTH * fineness, HEIGHT * fineness);
+    this.#images.set(fineness, { image, pixels: new Uint32Array(image.data.buffer) });
   }
 
   get isPainted() {
     return this.#painted >= this.#strokes.length;
+  }
+
+  get isFiner() {
+    return this.#finer !== null;
   }
 
   /** How near the square at `x`, `y` is. What's drawn on top of the floor is nearer than the floor. */
@@ -73,23 +91,42 @@ export class Picture {
     if (isPainted) this.paint(Infinity);
   }
 
+  /** The new painting of this scene, with who puts people in it; or null, for the old one. */
+  setFiner(finer) {
+    this.#finer = finer;
+    this.#setFineness(finer ? FINER : 1);
+  }
+
   paint(strokes) {
     const until = Math.min(this.#strokes.length, this.#painted + strokes);
     for (; this.#painted < until; this.#painted++) this.#strokes[this.#painted](this.#scene);
   }
 
   show(people, weather, time) {
-    this.#frame.colors.set(this.#scene.colors);
-    if (this.isPainted) pose(this.#scene, people, this.#frame);
-    if (weather) blow(weather, time, this.#frame.colors);
-    for (let at = 0; at < this.#pixels.length; at++)
-      this.#pixels[at] = RGBA[this.#frame.colors[at]];
-    this.#context.putImageData(this.#image, 0, TOP);
+    const { image, pixels } = this.#images.get(this.#fineness);
+    if (this.#finer) {
+      const { dots, floor, remaster } = this.#finer;
+      pixels.set(dots);
+      remaster.pose(floor, people, pixels);
+      if (weather) blowFiner(weather, time, pixels);
+      // The old picture was painted before your eyes. The new one comes up like the lights.
+      if (!this.isPainted) {
+        const light = this.#painted / this.#strokes.length;
+        for (let at = 0; at < pixels.length; at++) pixels[at] = mix(0xff000000, pixels[at], light);
+      }
+    } else {
+      this.#frame.colors.set(this.#scene.colors);
+      if (this.isPainted) pose(this.#scene, people, this.#frame);
+      if (weather) blow(weather, time, this.#frame.colors);
+      for (let at = 0; at < pixels.length; at++) pixels[at] = RGBA[this.#frame.colors[at]];
+    }
+    this.#context.putImageData(image, 0, TOP * this.#fineness);
   }
 
   /** The line above the picture. */
   label(left, right) {
     const context = this.#context;
+    if (this.#finer) return labelFiner(context, [left, right], TOP * FINER);
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, WIDTH, TOP);
     context.fillStyle = '#0000aa';

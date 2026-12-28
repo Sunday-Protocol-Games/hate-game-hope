@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Copyright 2027 Sunday Protocol Games
 # SPDX-License-Identifier: Apache-2.0
-"""Makes content/art/faces.png: every portrait, 88 by 104 squares each, in the game's sixteen colors.
+"""Makes content/art/faces.png: every portrait, 88 by 104 squares each, in the game's sixteen colors. And
+content/remaster/faces.webp: the same ones for the remaster, twice as fine, in 128 colors each.
 
 The game doesn't need this. Run it when a portrait changes; it needs Pillow and numpy:
 
@@ -79,6 +80,23 @@ def squares(picture, also):
     return out
 
 
+def finer(picture, _):
+    """For the remaster: only smaller, and on a deep blue wall instead of white paper."""
+    picture = np.array(picture)
+    empty = paper(picture.astype(int))
+    size = (WIDE * 2, HIGH * 2)
+    seen = 1 - np.array(Image.fromarray((empty * 255).astype("uint8")).resize(size, Image.BOX)).astype(float)[..., None] / 255
+    small = np.array(Image.fromarray(np.where(empty[..., None], 0, picture).astype("uint8")).resize(size, Image.BOX)).astype(float)
+    small = small / np.maximum(seen, .3)
+    down, across = np.mgrid[0 : HIGH * 2, 0 : WIDE * 2]
+    light = np.clip(1.1 - np.hypot(across / WIDE - 1, down / HIGH - .9), 0, 1)[..., None]
+    wall = np.array([14, 16, 44]) + light * np.array([44, 62, 112])
+    seen = np.clip(seen * 1.6 - .5, 0, 1)
+    out = Image.fromarray(np.clip(small * seen + wall * (1 - seen), 0, 255).astype("uint8"))
+    out = ImageEnhance.Contrast(out).enhance(1.08)
+    return np.array(out.quantize(128, dither=Image.Dither.NONE).convert("RGB"))
+
+
 def main():
     sheet = Image.open(sys.argv[1]).convert("RGB")
     work = [(sheet.crop((x, y, x + 345, y + 408)), []) for x, y in CORNERS]
@@ -89,6 +107,8 @@ def main():
         work.append((picture.crop((left, 0, left + wide, picture.height)), ALSO.get(name, [])))
     with ProcessPoolExecutor() as pool:
         faces = list(pool.map(squares, *zip(*work)))
+        new = list(pool.map(finer, *zip(*work)))
+    Image.fromarray(np.hstack(new)).save(ROOT / "content/remaster/faces.webp", quality=92, method=6)
     out = Image.fromarray(np.hstack(faces), "P")
     out.putpalette([int(value) for color in COLORS for value in color])
     out.save(ROOT / "content/art/faces.png", optimize=True)

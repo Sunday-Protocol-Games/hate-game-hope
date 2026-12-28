@@ -123,6 +123,7 @@ export const things = {
     name: 'the cones',
     called: /\b(cones?|line|path|way)\b/,
     area: [40, 104, 250, 48],
+    isAllOver: true,
     look: 'They’re orange, and there’s a strip of tape on each, with an arrow drawn in ballpoint. It’s Dan’s arrow. He draws them with too much head. He’s put them out so that nobody would fall in.',
   },
   holes: {

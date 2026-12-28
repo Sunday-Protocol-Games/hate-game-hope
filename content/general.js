@@ -10,7 +10,7 @@ export const opening = [
 
 export const help = [
   'Type what you’d like to do, in a few plain words: LOOK AROUND, LOOK AT THE GATE, TAKE UMBRELLA, OPEN BOX, TALK TO VIRGIL, ASK VIRGIL ABOUT DAN, GIVE COIN TO CHARON, GO DOWN. Then press Enter.',
-  'To walk, use the arrows, or click where you’d like to be. You can click or tap a thing as well, to see what might be done with it. If it can be done by hand, you’ll walk over and do it.',
+  'To walk, use the arrows, or click where you’d like to be. You can click or tap a thing as well, to see what might be done with it. The button in the corner that says 1990 goes back to the pictures and the band of that year, and forward again. If it can be done by hand, you’ll walk over and do it.',
   'LOOK AT TICKET shows your validations, and INVENTORY what’s in your purse. HINT asks for one. SAVE and RESTORE do what they say, and Escape has the rest. You’ll die now and then. It isn’t held against you.',
 ];
 

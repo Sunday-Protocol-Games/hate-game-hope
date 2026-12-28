@@ -6,10 +6,14 @@ import { bea } from '../../content/art/bea.js';
 import { virgil } from '../../content/art/crowd.js';
 import { goodbye, hello, remarks } from '../../content/david.js';
 import { deaths } from '../../content/deaths.js';
+import { paintings } from '../../content/remaster/paintings.js';
+import { figures } from '../../content/remaster/figures.js';
 import * as title from '../../content/scenes/title.js';
 import { STAMPS } from '../../content/ticket.js';
 import { Picture, SIZE, TOP } from '../picture/index.js';
 import { HEIGHT, Pen, WIDTH } from '../picture/pen.js';
+import { paintAll, Remaster } from '../picture/remaster.js';
+import { drawing } from '../picture/sprites.js';
 import { Sound } from '../sound/index.js';
 import { make, Windows } from '../window/index.js';
 import { Game } from '../world/game.js';
@@ -19,9 +23,14 @@ import { Saves, SLOTS } from './saves.js';
 
 const STYLE = new URL('../window/window.css', import.meta.url).href;
 const LETTERS = new URL('../../content/fonts/midway.woff2', import.meta.url).href;
-const PAINTS_IN = 0.9; // seconds
+const REMASTER = new URL('../../content/remaster/', import.meta.url);
+const LOOK = 'abandon-hope-look'; // where the browser keeps which graphics are wanted
+const PAINTS_IN = { old: 0.9, new: 0.35 }; // seconds
+// Where she's been sent to, by a click. It stays until she's there.
+const MARK = drawing('WWW.WWW\nW.....W\nWWW.WWW');
 const STEP = 0.13; // seconds to a step
 const LONGEST = 0.1; // seconds. A slow frame doesn't send her through a wall
+const RESTS = 0.5; // seconds. In a new place, a key that's still held waits this long before it walks on
 const TOGETHER = 330; // letters. Shorter pieces of the story share a window
 const ARROWS = {
   ArrowUp: [0, -1],
@@ -48,6 +57,10 @@ export class Machine {
   #line;
   #input;
   #picture;
+  #remaster = new Remaster({ scenes: paintings, figures, folder: REMASTER });
+  #look = 'new';
+  #toggles; // one on the line, and one on the title
+  #tag;
   #sound = new Sound();
   #saves = new Saves();
   #game = null; // nothing yet: that's the title
@@ -59,11 +72,13 @@ export class Machine {
   #frame = 0;
   #isOn = false;
   #isHeld = false;
-  #keys = new Set();
+  #keys = new Set(); // the arrows that are down
+  #rests = 0;
   #lines = []; // what was typed before
   #recall = 0;
   #hasSound;
   #wantsSound = true;
+  #thumbs = matchMedia('(pointer: coarse)');
   #still = matchMedia('(prefers-reduced-motion: reduce)');
 
   constructor({ sound = true, ...parts }) {
@@ -143,7 +158,9 @@ export class Machine {
     this.#time += seconds;
     if (!this.#picture.isPainted)
       this.#picture.paint(
-        this.#still.matches ? Infinity : Math.ceil((this.#strokes * seconds) / PAINTS_IN),
+        this.#still.matches
+          ? Infinity
+          : Math.ceil((this.#strokes * seconds) / PAINTS_IN[this.#picture.isFiner ? 'new' : 'old']),
       );
     else if (!this.#windows.isOpen) this.#goOn(seconds);
     this.#show();
@@ -153,6 +170,9 @@ export class Machine {
   #goOn(seconds) {
     if (!this.#game) return;
     if (!this.#events.length) {
+      // The keys are asked every time, and not only when one goes down or up: a window may have come and gone since.
+      this.#rests -= seconds;
+      if (this.#rests <= 0 && this.#keys.size) this.#walk();
       this.#game.step(seconds);
       this.#events.push(...this.#game.takeEvents());
     }
@@ -166,7 +186,10 @@ export class Machine {
     if (event.name === 'say') this.#say(event);
     else if (event.name === 'scene') this.#openScene();
     else if (event.name === 'repaint') {
-      if (this.#scene === game.scene) this.#picture.repaint(this.#strokesOf(game.scene));
+      if (this.#scene === game.scene) {
+        this.#picture.repaint(this.#strokesOf(game.scene));
+        this.#refine();
+      }
     } else if (event.name === 'sound') this.#sound.effect(event.id);
     else if (event.name === 'award') this.#sound.effect('award');
     else if (event.name === 'show') this.#showPage(event.id);
@@ -189,13 +212,20 @@ export class Machine {
     const name = NAMES[who];
     this.#log(name ? `${name}: ${texts.join(' ')}` : texts.join(' '));
     const on = { label: 'Go on', does: () => this.#return() };
-    this.#windows.open({
+    this.#openWindow({
       text: texts,
       name,
       face: who && (FACES[who] ?? who),
       buttons: [on],
       back: on.does,
     });
+  }
+
+  /** Opens a window. Whatever she was doing with the keys, she stands still behind it. */
+  #openWindow(window) {
+    this.#tag.hidden = true;
+    this.#game?.push(0, 0);
+    this.#windows.open(window);
   }
 
   // The picture
@@ -207,11 +237,69 @@ export class Machine {
     return pen.strokes;
   }
 
+  /** Which of the scenes this is, by name. */
+  get #place() {
+    return this.#scene === title ? 'title' : this.#game.state.scene;
+  }
+
+  /** Shows the new painting of this place, if it's wanted and it has come; and asks for the ones next door. */
+  #refine() {
+    if (this.#look === 'old') return this.#picture.setFiner(null);
+    const [place, scene] = [this.#place, this.#scene];
+    if (!this.#remaster.has(place)) {
+      this.#picture.setFiner(null);
+      this.#remaster.fetch(place).then(() => {
+        if (this.#scene === scene && this.#remaster.has(place)) this.#refine();
+      });
+      return;
+    }
+    const now = paintAll(scene, this.#game);
+    const asItWas = (state) => new Game(world, { ...world.newState(), scene: place, ...state });
+    this.#picture.setFiner({
+      dots: this.#remaster.compose(place, scene, now, scene === title ? () => null : asItWas),
+      floor: now.floor,
+      remaster: this.#remaster,
+    });
+    for (const { to } of scene.exits ?? [{ to: 'street' }]) this.#remaster.fetch(to);
+  }
+
+  /** The new graphics and the orchestra, or everything as it was in 1990. */
+  #setLook(look) {
+    this.#look = look;
+    try {
+      localStorage.setItem(LOOK, look);
+    } catch {
+      // Then it's forgotten, and nobody's hurt.
+    }
+    this.#dress();
+    this.#refine();
+  }
+
+  #dress() {
+    const isNew = this.#look === 'new';
+    this.#over.classList.toggle('new', isNew);
+    this.#windows.setLook(this.#look);
+    void this.#sound.setOrchestra(isNew);
+    for (const toggle of this.#toggles) {
+      toggle.textContent = isNew ? '1990' : 'New';
+      toggle.setAttribute(
+        'aria-label',
+        isNew
+          ? 'The original version, from 1990: graphics and music'
+          : 'The new version: graphics and music',
+      );
+      toggle.title = `${isNew ? 'The original, from 1990' : 'The new version'} (F8)`;
+    }
+  }
+
   #openScene() {
     this.#scene = this.#game.scene;
+    this.#rests = RESTS;
     // Where the picture is of somebody's face, the words keep off it.
     this.#over.classList.toggle('low', Boolean(this.#scene.isTall));
+    this.#tag.hidden = true;
     this.#picture.open(this.#strokesOf(this.#scene));
+    this.#refine();
     this.#sound.play(this.#scene.tune);
     this.#saves.keep(this.#game.state);
     this.#log(this.#scene.name);
@@ -252,6 +340,8 @@ export class Machine {
         y: guide[1],
         mirrored: game.state.x > guide[0],
       });
+    if (game.goal && !this.#windows.isOpen)
+      people.push({ drawing: MARK, x: game.goal[0], y: game.goal[1] + 1 });
     if (!isClose && !game.is('hidden')) {
       const { x, y, facing } = game.state;
       const side = facing === 'left' || facing === 'right' ? 'side' : facing;
@@ -302,6 +392,8 @@ export class Machine {
       { signal },
     );
     screen.addEventListener('click', (event) => this.#tap(event), { signal });
+    screen.addEventListener('pointermove', (event) => this.#point(event), { signal });
+    screen.addEventListener('pointerleave', () => (this.#tag.hidden = true), { signal });
     fire?.addEventListener(
       'click',
       () => (this.#windows.isOpen ? this.#windows.focus() : this.#showHere()),
@@ -358,7 +450,9 @@ export class Machine {
   }
 
   #push(across, down) {
-    if (this.#game && !this.#windows.isOpen && !this.#isHeld) this.#game.push(across, down);
+    if (!this.#game || this.#windows.isOpen || this.#isHeld || this.#scene.isClose) return;
+    const [x, y] = this.#game.heading ?? [0, 0];
+    if (x !== across || y !== down) this.#game.push(across, down);
   }
 
   #walk() {
@@ -375,7 +469,15 @@ export class Machine {
       inside.includes(this.#layer) ||
       inside[0] === this.#parts.screen ||
       inside[0] === document.body;
-    if (!isOurs) return;
+    // An arrow is for walking wherever the keyboard is, if it was only left on a button; but a list or a line of text
+    // that isn't ours has a use for it.
+    const isLeft = event.key in ARROWS && inside[0].matches?.('button, a');
+    if (!isOurs && !isLeft) return;
+    if (event.key === 'F8') {
+      this.#swallow(event);
+      if (!event.repeat) this.#setLook(this.#look === 'new' ? 'old' : 'new');
+      return;
+    }
     if (this.#windows.isOpen) {
       // A key that's being held to walk doesn't choose anything.
       if ((event.key === 'Enter' || event.key === ' ') && event.repeat) this.#swallow(event);
@@ -386,16 +488,20 @@ export class Machine {
     if (!this.#game) return;
     if (!this.#picture.isPainted && event.key === 'Enter') return this.#picture.paint(Infinity);
     if (event.key in ARROWS) {
-      // Up and down also go through what was typed before, but only with something on the line.
-      if (this.#input.value && inside[0] === this.#input) {
+      // The arrows walk, whatever's on the line. With Shift, they're for the line: along it, and through what was typed before.
+      if (event.shiftKey && inside[0] === this.#input) {
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') this.#remember(event);
         return;
       }
       this.#swallow(event);
-      if (!event.repeat) {
-        this.#keys.add(event.key);
-        this.#walk();
+      // In a picture of somebody's face there's nowhere to walk to, so an arrow asks what can be done instead.
+      if (this.#scene.isClose) {
+        if (!event.repeat && this.#picture.isPainted && !this.#events.length) this.#showHere();
+        return;
       }
+      this.#keys.add(event.key);
+      if (this.#rests <= 0) this.#walk();
+      else if (!event.repeat) this.#rests = 0; // pressed anew: she needn't wait
       return;
     }
     if (event.key === 'F3') {
@@ -424,26 +530,55 @@ export class Machine {
     event.stopPropagation();
   }
 
+  /** Which square of the picture that is, or null if it's outside of it. */
+  #squareAt(event) {
+    const box = this.#parts.screen.getBoundingClientRect();
+    const x = ((event.clientX - box.left) / box.width) * SIZE[0];
+    const y = ((event.clientY - box.top) / box.height) * SIZE[1] - TOP;
+    return x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT ? null : [x, y];
+  }
+
+  /** What the mouse is over says what it is. A finger isn't over anything until it has tapped it. */
+  #point(event) {
+    const { screen } = this.#parts;
+    const isReady = this.#game && !this.#windows.isOpen && !this.#isHeld && this.#picture.isPainted;
+    const at = isReady && event.pointerType !== 'touch' ? this.#squareAt(event) : null;
+    const thing = at && thingAt(this.#game, ...at);
+    this.#tag.hidden = !thing;
+    const canWalk = at && !this.#scene.isClose && this.#game.ground.canStand(...at);
+    screen.style.cursor = thing ? 'pointer' : canWalk ? 'crosshair' : '';
+    if (!thing) return;
+    this.#tag.textContent = thing.isExit ? `Go: ${thing.name}` : thing.name;
+    const box = screen.getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    this.#tag.classList.toggle('left', x > box.width * 0.6);
+    this.#tag.style.left = `${x}px`;
+    this.#tag.style.top = `${y}px`;
+  }
+
   #tap(event) {
     this.#sound.wake();
     if (this.#windows.isOpen || !this.#game || this.#isHeld) return;
     if (!this.#picture.isPainted) return this.#picture.paint(Infinity);
-    const box = this.#parts.screen.getBoundingClientRect();
-    const x = ((event.clientX - box.left) / box.width) * SIZE[0];
-    const y = ((event.clientY - box.top) / box.height) * SIZE[1] - TOP;
-    if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) return;
-    const thing = thingAt(this.#game, x, y);
+    this.#tag.hidden = true;
+    const at = this.#squareAt(event);
+    if (!at) return;
+    const thing = thingAt(this.#game, ...at);
     if (thing?.isExit) return this.#send(`go to ${thing.name}`);
     if (thing) return this.#showChoices(thing);
+    if (this.#scene.isClose) return this.#showHere();
     this.#game.halt();
     this.#game.remember();
-    this.#game.walkTo([x, y]);
+    this.#game.walkTo(at);
   }
 
   // Pages
 
+  /** Back to the line; but on a phone, that would open its keyboard over the picture every time. */
   #return() {
-    if (this.#game) this.#input.focus({ preventScroll: true });
+    if (!this.#game) return;
+    if (this.#thumbs.matches) this.#over.focus({ preventScroll: true });
+    else this.#input.focus({ preventScroll: true });
   }
 
   #choose(title, choices, back = () => this.#return()) {
@@ -456,7 +591,7 @@ export class Machine {
           this.#send(line);
         }),
     }));
-    this.#windows.open({
+    this.#openWindow({
       kind: 'choices',
       title,
       buttons: [...buttons, { label: 'Never mind', does: back }],
@@ -538,11 +673,11 @@ export class Machine {
   }
 
   #note(text, then = () => this.#return()) {
-    this.#windows.open({ text, buttons: [{ label: 'Go on', does: then }], back: then });
+    this.#openWindow({ text, buttons: [{ label: 'Go on', does: then }], back: then });
   }
 
   #ask(text, label, does, back = () => this.#return()) {
-    this.#windows.open({
+    this.#openWindow({
       text,
       buttons: [
         { label, does },
@@ -575,7 +710,7 @@ export class Machine {
       list.append(box);
     }
     const does = () => this.#return();
-    return this.#windows.open({
+    return this.#openWindow({
       kind: 'ticket',
       title: 'Midway Parking: this ticket must be validated on every level',
       list,
@@ -587,7 +722,7 @@ export class Machine {
   #showMenu() {
     const back = () => this.#return();
     this.#game.halt();
-    this.#windows.open({
+    this.#openWindow({
       kind: 'choices',
       title: 'Midway Parking: help desk',
       buttons: [
@@ -595,6 +730,13 @@ export class Machine {
         { label: 'Save', does: () => this.#showSave() },
         { label: 'Restore', does: () => this.#showRestore() },
         { label: `Sound: ${this.#wantsSound ? 'on' : 'off'}`, does: () => this.#turnSound() },
+        {
+          label: `Version: ${this.#look === 'new' ? 'new' : '1990'}`,
+          does: () => {
+            this.#setLook(this.#look === 'new' ? 'old' : 'new');
+            this.#showMenu();
+          },
+        },
         { label: 'How to play', does: () => this.#send('help') },
         { label: 'Restart', does: () => this.#showPage('restart') },
         { label: 'Quit', does: () => this.#showPage('quit') },
@@ -625,7 +767,7 @@ export class Machine {
           : 'This browser won’t keep anything, so it couldn’t be saved.',
       );
     const name = (slot, saved) =>
-      this.#windows.open({
+      this.#openWindow({
         title: 'Save the game',
         field: { label: 'What shall we call it?', value: saved?.name ?? this.#scene.name },
         buttons: [
@@ -634,7 +776,7 @@ export class Machine {
         ],
         back,
       });
-    this.#windows.open({
+    this.#openWindow({
       kind: 'choices',
       title: 'Save the game',
       buttons: [...this.#slots(name), { label: 'Never mind', does: back }],
@@ -643,7 +785,7 @@ export class Machine {
   }
 
   #showRestore(back = () => this.#return()) {
-    this.#windows.open({
+    this.#openWindow({
       kind: 'choices',
       title: 'Restore a game',
       buttons: [
@@ -663,6 +805,7 @@ export class Machine {
     this.#over.classList.remove('low');
     this.#line.hidden = true;
     this.#picture.open(this.#strokesOf(title));
+    this.#refine();
     this.#sound.play(title.tune);
     const { kept } = this.#saves;
     const again = () => this.#showTitle();
@@ -671,7 +814,7 @@ export class Machine {
       buttons.unshift({ label: 'Carry on', does: () => this.#resume(kept.state) });
     if (!this.#saves.isEmpty)
       buttons.push({ label: 'Restore', does: () => this.#showRestore(again) });
-    this.#windows.open({ kind: 'title', title: 'Abandon Hope, All Ye Who Park Here', buttons });
+    this.#openWindow({ kind: 'title', title: 'Abandon Hope, All Ye Who Park Here', buttons });
   }
 
   #showHello(then) {
@@ -681,7 +824,7 @@ export class Machine {
   #showDavid([page, ...rest], heading, then) {
     const on = () => (rest.length ? this.#showDavid(rest, heading, then) : then());
     this.#log(page.text);
-    this.#windows.open({
+    this.#openWindow({
       kind: 'david',
       title: heading,
       face: page.face,
@@ -731,7 +874,7 @@ export class Machine {
     };
     this.#log(`${heading}. ${text} David says: ${remark}`);
     const says = make('p', { className: 'remark', textContent: `David says: “${remark}”` });
-    this.#windows.open({
+    this.#openWindow({
       kind: 'death',
       title: heading,
       face,
@@ -762,7 +905,7 @@ export class Machine {
       `You died ${died.length === 0 ? 'not even once, which David would like to talk to you about' : `${died.length} time${died.length === 1 ? '' : 's'}, in ${ways} of ${Object.keys(deaths).length} ways`}. You owe $0.00.`,
     ];
     this.#log(text.join(' '));
-    this.#windows.open({
+    this.#openWindow({
       title: 'The end',
       text,
       buttons: [
@@ -788,6 +931,7 @@ export class Machine {
       spellcheck: false,
       maxLength: 120,
       enterKeyHint: 'go',
+      placeholder: 'Click to walk, or type',
     });
     this.#input.setAttribute('autocapitalize', 'none');
     this.#input.setAttribute('aria-label', 'What should Bea do?');
@@ -795,9 +939,33 @@ export class Machine {
     const list = make('button', { type: 'button', textContent: 'Do …' });
     list.addEventListener('click', () => this.#showHere());
     this.#line = make('form', { className: 'line', hidden: true }, label, list);
-    const over = make('div', { className: 'over' }, this.#line);
+    this.#toggles = [0, 1].map(() => {
+      const toggle = make('button', { type: 'button', className: 'look' });
+      toggle.addEventListener('click', () => {
+        this.#setLook(this.#look === 'new' ? 'old' : 'new');
+        if (!this.#windows.isOpen) this.#return();
+      });
+      return toggle;
+    });
+    this.#line.append(this.#toggles[0]);
+    // What the mouse is over. A screen reader has the list under "Do …" instead.
+    this.#tag = make('div', { className: 'tag', hidden: true });
+    this.#tag.setAttribute('aria-hidden', 'true');
+    const over = make(
+      'div',
+      { className: 'over', tabIndex: -1 },
+      this.#line,
+      this.#toggles[1],
+      this.#tag,
+    );
     this.#windows = new Windows(over);
     this.#over = over;
+    try {
+      if (localStorage.getItem(LOOK) === 'old') this.#look = 'old';
+    } catch {
+      // The new ones, then.
+    }
+    this.#dress();
     const isStyled = new Promise((resolve, reject) => {
       style.onload = resolve;
       style.onerror = () => reject(new Error('The windows have lost their styles'));

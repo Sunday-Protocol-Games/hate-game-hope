@@ -2,7 +2,9 @@
 
 import { dressed, breathing, wearing } from '../art/crowd.js';
 
-const geryon = breathing(wearing(dressed('standing', 'lRrrnYkkY'), 'rrrrrrr\nYYYYYYY', 4, -1));
+export const geryon = breathing(
+  wearing(dressed('standing', 'lRrrnYkkY'), 'rrrrrrr\nYYYYYYY', 4, -1),
+);
 
 /** The elevator, which is Geryon. He has an honest man's face, and the rest of him is the shaft. */
 export function paint(pen) {

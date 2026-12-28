@@ -19,6 +19,8 @@ const CONTENT_TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg',
   '.woff2': 'font/woff2',
 };
 
@@ -32,6 +34,7 @@ const SECURITY_POLICY = [
   "style-src 'self'",
   "font-src 'self'",
   "img-src 'self'",
+  "media-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
 ].join('; ');
@@ -43,12 +46,18 @@ async function respond(request, response) {
     if (!SERVED.test(path)) throw new Error('not served');
 
     const body = await readFile(join(root, path));
-    response.writeHead(200, {
+    // Music is asked for in pieces, by whoever wants to begin in the middle.
+    const range = request.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
+    const from = Number(range?.[1] ?? 0);
+    const to = Math.min(Number(range?.[2] || body.length - 1), body.length - 1);
+    response.writeHead(range ? 206 : 200, {
+      'accept-ranges': 'bytes',
+      ...(range && { 'content-range': `bytes ${from}-${to}/${body.length}` }),
       'content-type': CONTENT_TYPES[extname(path)] ?? 'application/octet-stream',
       'cache-control': 'no-store',
       'content-security-policy': SECURITY_POLICY,
     });
-    response.end(body);
+    response.end(range ? body.subarray(from, to + 1) : body);
   } catch {
     response.writeHead(404).end('Not here.');
   }

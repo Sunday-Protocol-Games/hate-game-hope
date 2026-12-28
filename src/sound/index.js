@@ -4,6 +4,8 @@
 import { tunes } from '../../content/tunes.js';
 import { chordOf, melodyOf, pitchOf } from './chords.js';
 import { effects } from './effects.js';
+import { Orchestra } from './orchestra.js';
+import { STYLES } from './styles.js';
 
 const AHEAD = 0.25; // seconds of music that are ready before they're wanted
 const EVERY = 60; // milliseconds between looks
@@ -17,21 +19,10 @@ const VOICES = {
 };
 
 /**
- * What the band does in each step of a bar: B and b are the two bass notes, c is the chord, and the rest is drums:
- * k for a kick, s for a brush, h for a tick.
+ * The music and the noises. There are two bands for the same tunes: the one of 1990, which is made here, note by note, by
+ * the computer itself; and an orchestra, for the new version (orchestra.js). Until `wake`, which needs a key press or a tap, it's
+ * silent.
  */
-const STYLES = {
-  bossa: ['Bkc', 'h', 'hc', 'bkh', 'Bks', 'hc', 'h', 'bhc'],
-  waltz: ['B', '', 'ch', '', 'ch', ''],
-  boat: ['B', '', 'c', 'b', '', 'c'],
-  tango: ['Bkc', '', '', 'Bc', 'bkc', '', 'bcs', 's'],
-  march: ['Bk', '', 'cs', '', 'bk', 's', 'cs', 's'],
-  slow: ['Bc', '', '', '', 'c', '', '', ''],
-  drone: ['Bc', '', '', '', '', '', '', ''],
-  arpeggio: ['B0', '1', '2', '1', 'b0', '1', '2', '1'],
-};
-
-/** The music and the noises. Until `wake`, which needs a key press or a tap, it's silent. */
 export class Sound {
   #audio = null;
   #out = null;
@@ -39,6 +30,10 @@ export class Sound {
   #tune = null;
   #name = null;
   #step = 0;
+  #round = 0; // how often the tune has been through
+  #orchestra = null;
+  #wantsOrchestra = false;
+  #isPlaying = false; // the band of 1990
   #at = 0;
   #timer = 0;
   #isOn = true;
@@ -52,6 +47,8 @@ export class Sound {
     this.#music = this.#gain(0.8, this.#out);
     this.#at = this.#audio.currentTime + 0.1;
     this.#timer = setInterval(() => this.#playAhead(), EVERY);
+    this.#orchestra = new Orchestra(this.#audio, this.#gain(0.75, this.#out));
+    if (this.#tune) void this.#begin();
   }
 
   setOn(on) {
@@ -66,6 +63,7 @@ export class Sound {
 
   stop() {
     clearInterval(this.#timer);
+    this.#orchestra?.stop();
     void this.#audio?.close();
     this.#audio = null;
     this.#isPaused = true;
@@ -80,14 +78,63 @@ export class Sound {
       melody: melodyOf(tunes[name].lead),
       harmony: tunes[name].chords.map(chordOf),
     };
-    this.#step = 0;
-    if (!this.#audio) return;
-    // The last tune's notes go out with the gain that they were playing through.
+    if (this.#audio) void this.#begin();
+  }
+
+  /**
+   * The orchestra, or the band of 1990. They have the same tune, at the same speed, so whoever takes over does it wherever
+   * the other one has got to, in the middle of a bar.
+   */
+  async setOrchestra(on) {
+    if (on === this.#wantsOrchestra) return;
+    this.#wantsOrchestra = on;
+    if (!this.#audio || !this.#tune) return;
+    const { speed, melody } = this.#tune;
+    if (on) {
+      const at = (this.#round * melody.long + this.#step) / speed;
+      const from = Math.max(0, at - (this.#at - this.#audio.currentTime));
+      // The old band plays until the new one is there.
+      if ((await this.#orchestra.play(this.#name, from, true)) && this.#wantsOrchestra)
+        this.#silence();
+      return;
+    }
+    const position = this.#orchestra.position;
+    this.#orchestra.stop();
+    if (position === null || this.#isPlaying) return; // it hadn't come yet, and the old band is still at it
+    const steps = position * speed;
+    this.#start(Math.ceil(steps), (Math.ceil(steps) - steps) / speed);
+  }
+
+  /** The tune, from the top. */
+  async #begin() {
+    const tune = this.#tune;
+    this.#silence();
+    this.#orchestra.stop();
+    if (!tune) return;
+    if (this.#wantsOrchestra) {
+      if (await this.#orchestra.play(this.#name)) return;
+      // The recording can't be had. There's always the other band.
+      if (tune !== this.#tune || this.#isPlaying || this.#orchestra.position !== null) return;
+    }
+    this.#start(0, 0.25);
+  }
+
+  /** The band of 1990 begins with that step of the tune, in so many seconds. */
+  #start(step, after) {
+    const { long } = this.#tune.melody;
+    this.#music = this.#gain(0.8, this.#out);
+    this.#round = Math.floor(step / long);
+    this.#step = step % long;
+    this.#at = this.#audio.currentTime + after;
+    this.#isPlaying = true;
+  }
+
+  /** The band of 1990 stops. Its last notes go out with the gain that they were playing through. */
+  #silence() {
+    this.#isPlaying = false;
     const old = this.#music;
     old.gain.setTargetAtTime(0, this.#audio.currentTime, 0.12);
     setTimeout(() => old.disconnect(), 900);
-    this.#music = this.#gain(0.8, this.#out);
-    this.#at = this.#audio.currentTime + 0.25;
   }
 
   effect(id) {
@@ -148,19 +195,25 @@ export class Sound {
 
   #hush() {
     if (!this.#audio) return;
-    if (this.#isOn && !this.#isPaused) void this.#audio.resume();
-    else void this.#audio.suspend();
+    if (this.#isOn && !this.#isPaused) {
+      void this.#audio.resume();
+      this.#orchestra.goOn();
+    } else {
+      this.#orchestra.hold();
+      void this.#audio.suspend();
+    }
   }
 
   #playAhead() {
     const audio = this.#audio;
-    if (!this.#tune || audio.state !== 'running') return;
+    if (!this.#isPlaying || audio.state !== 'running') return;
     // After a long sleep, it goes on from now, and doesn't try to catch up.
     this.#at = Math.max(this.#at, audio.currentTime);
     while (this.#at < audio.currentTime + AHEAD) {
       this.#playStep(this.#step, this.#at);
       this.#at += 1 / this.#tune.speed;
       this.#step = (this.#step + 1) % this.#tune.melody.long;
+      if (this.#step === 0) this.#round++;
     }
   }
 

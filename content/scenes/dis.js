@@ -8,7 +8,7 @@ G..G..G..G.
 .G.gGGGg.G.
 G.GgGgGgG.G
 .GG.....GG.`;
-const furies = ['mkkmMWkkM', 'kkkrRWkkr', 'nkkgGWkkg'].map((colors) =>
+export const furies = ['mkkmMWkkM', 'kkkrRWkkr', 'nkkgGWkkg'].map((colors) =>
   breathing(wearing(dressed('seated', colors.replace(/^(.)./, '$1l')), SNAKES, 2, -2)),
 );
 

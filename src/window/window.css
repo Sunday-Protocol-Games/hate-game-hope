@@ -9,6 +9,8 @@
   inset: 0;
   margin: auto;
   container-type: size;
+  /* It lies over the picture, and a click that isn't on a window or a button is for the picture. */
+  pointer-events: none;
   /* One square of the picture. */
   --square: calc(100cqw / 320);
 }
@@ -29,6 +31,7 @@
   font-synthesis: none;
   color: #000;
   pointer-events: none;
+  outline: none;
 }
 
 button,
@@ -63,11 +66,12 @@ input {
 }
 
 .line input {
+  line-height: 1;
   flex: 1;
   min-width: 0;
   height: 100%;
   margin-left: 0.3em;
-  padding: 0;
+  padding: 0.18em 0 0;
   border: 0;
   background: none;
   color: #ff5;
@@ -327,4 +331,152 @@ label input {
   .face {
     width: 66px;
   }
+}
+
+/* The button that goes from one look to the other. It's on the line; and in the corner of the title, which has no line. */
+
+.over > .look {
+  position: absolute;
+  right: 0.5em;
+  bottom: 0.4em;
+  min-height: 24px;
+  padding: 0.1em 0.5em;
+  border: 2px solid #fff;
+  background: #000;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.line:not([hidden]) ~ .look {
+  display: none;
+}
+
+/* The name of what the mouse is over. */
+
+.tag {
+  position: absolute;
+  translate: 0.9em 0.9em;
+  padding: 0.05em 0.45em;
+  border: 1px solid #000;
+  background: #ff5;
+  color: #000;
+  font-size: max(14px, 0.8em);
+  white-space: nowrap;
+}
+
+.tag::first-letter {
+  text-transform: uppercase;
+}
+
+.tag.left {
+  translate: calc(-100% - 0.4em) 0.9em;
+}
+
+.tag[hidden] {
+  display: none;
+}
+
+.line input::placeholder {
+  color: #aaa;
+  opacity: 1;
+}
+
+/* The remaster: the same windows, in wood, brass and old paper. */
+
+.new .window {
+  background: linear-gradient(#fbf1d8, #ecd9b0);
+  color: #24140c;
+  border: max(2px, 100cqw / 320) solid #1a0d0a;
+  border-radius: 0.35em;
+  box-shadow:
+    inset 0 0 0 max(1px, 100cqw / 640) #fff6dc,
+    inset 0 0 0 max(3px, 100cqw / 260) #a9782c,
+    0 0.5em 1.6em #000b;
+}
+
+.new h2 {
+  border-radius: 0.2em;
+  background: linear-gradient(#7d1b1c, #54100f);
+  color: #ffe9b0;
+}
+
+.new em {
+  color: #7a1512;
+}
+
+.new .face {
+  border-color: #a9782c;
+  outline-color: #ffe39a;
+  border-radius: 0.2em;
+}
+
+.new .buttons button {
+  border: 2px solid #3b2010;
+  border-radius: 0.3em;
+  background: linear-gradient(#ffe08a, #d9a441);
+}
+
+.new .buttons button:disabled {
+  background: #cbbd9b;
+  color: #5b4c38;
+}
+
+.new .choices .buttons button {
+  background: #fff8e6;
+}
+
+.new .choices .buttons button:focus {
+  background: #ffd978;
+}
+
+.new .title {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.new .death {
+  background: linear-gradient(#ffe676, #f2c93c);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.new .death h2 {
+  background: #1a0d0a;
+}
+
+.new .line {
+  background: linear-gradient(#2c1a24, #120a10);
+}
+
+.new .line input {
+  color: #ffe9b0;
+}
+
+.new .line button {
+  border-left-color: #8a6a2c;
+  background: linear-gradient(#7d1b1c, #54100f);
+}
+
+.new .line label:focus-within {
+  box-shadow: inset 0 0 0 2px #a9782c;
+}
+
+.new .line .look {
+  background: linear-gradient(#4a3320, #2a1a10);
+}
+
+.over.new > .look {
+  border-color: #a9782c;
+  border-radius: 0.3em;
+  background: #1a0d0a;
+  color: #ffe9b0;
+}
+
+.new .tag {
+  border-color: #3b2010;
+  border-radius: 0.25em;
+  background: #fbf1d8;
 }

@@ -5,7 +5,7 @@ import { hoarders, spenders } from '../art/crowd.js';
 import { drawing } from '../../src/picture/sprites.js';
 
 /** The same, for somebody to push. It's only one picture, but the traffic never notices. */
-const CART = [
+export const CART = [
   drawing(`
 .....rrrr..YYYY.....
 ..BB.rrrr..YYYY.nnn.
@@ -158,6 +158,7 @@ export const things = {
     name: 'the people with carts',
     called: /\b(people|souls|hoarders?|spenders?|shoppers?|traffic|lanes?|crowd)\b/,
     area: [0, 94, 320, 50],
+    isAllOver: true,
     look: 'One lane has kept everything: string, lids, the good china that was too good to use. The other has bought it all twice. They crash, they shout, they turn around, and they do it again. You’ve had both of them as clients.',
     chat: [
       '“WHY DO YOU KEEP IT?” shouts a man with eleven toasters. You realize that he isn’t talking to you, and never will be.',
