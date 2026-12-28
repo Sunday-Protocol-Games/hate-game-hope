@@ -99,6 +99,7 @@ export const exits = [
     name: 'back to the wind',
     called: /\b(back|wind|up|left|west|level two|level 2)\b/,
     area: [0, 100, 8, 60],
+    picture: [0, 84, 13, 76],
     stand: [18, 146],
     to: 'wind',
     arrive: [210, 114],

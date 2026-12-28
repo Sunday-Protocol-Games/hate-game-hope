@@ -214,6 +214,7 @@ export const exits = [
     name: 'out',
     called: /\b(out|door|back|woods|garage|exit|left|west)\b/,
     area: [22, 96, 36, 7],
+    picture: [24, 24, 32, 72],
     stand: [40, 108],
     to: 'woods',
     arrive: [304, 114],

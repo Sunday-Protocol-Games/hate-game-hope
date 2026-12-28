@@ -139,6 +139,43 @@ test('a click on open floor is for walking, however many people are on it', asyn
   }
 });
 
+test('a click anywhere on a door, or in it, goes through it', () => {
+  // She used to walk into the doorway, and stand there.
+  const game = newGame();
+  game.begin();
+  const used = new Set();
+  const tryDoors = () => {
+    for (const exit of game.scene.exits) {
+      const id = `${game.state.scene}: ${exit.name}`;
+      let doors = 0;
+      for (const area of [exit.picture, exit.area].filter(Boolean)) {
+        const [left, top, wide, high] = area;
+        for (let y = top + 1; y < Math.min(HEIGHT, top + high); y += 3)
+          for (let x = left + 1; x < Math.min(WIDTH, left + wide); x += 3) {
+            const found = thingAt(game, x, y);
+            assert.ok(found, `${id} is only floor at ${x}, ${y}`);
+            if (found.isExit && found.id === exit.id) doors++;
+          }
+      }
+      if (!doors) continue;
+      const copy = inState(game.state.scene, structuredClone(game.state));
+      send(copy, `go to ${exit.name}`);
+      if (copy.state.scene === exit.to) used.add(id);
+    }
+  };
+  tryDoors();
+  for (const [, ...lines] of WAY)
+    for (const line of lines) {
+      send(game, line);
+      tryDoors();
+    }
+  for (const [scene, { exits, isClose }] of Object.entries(scenes))
+    for (const { name, area } of exits)
+      if (area && !isClose && !(scene === 'bottom' && name === 'the car'))
+        // the car is a thing as well, and says "Go"
+        assert.ok(used.has(`${scene}: ${name}`), `${scene}: ${name}`);
+});
+
 test('the layer over the picture lets the clicks through', () => {
   // It didn't, once, and nobody could click on anything.
   const css = readFileSync(new URL('../src/window/window.css', import.meta.url), 'utf8');

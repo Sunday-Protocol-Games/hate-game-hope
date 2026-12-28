@@ -244,6 +244,7 @@ export const exits = [
     name: 'the gate',
     called: /\b(gate|structure|midway|parking|pedestrian gate|in|inside|garage|down|entrance)\b/,
     area: [188, 116, 22, 5],
+    picture: [188, 60, 25, 56],
     stand: [200, 122],
     to: 'gate',
     arrive: [60, 142],

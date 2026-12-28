@@ -226,6 +226,7 @@ export const exits = [
     name: 'the gateway',
     called: /\b(through|inside|in|gateway|down|on|right|east)\b/,
     area: [224, 94, 56, 8],
+    picture: [220, 30, 62, 64],
     stand: [250, 114],
     to: 'tombs',
     arrive: [34, 148],

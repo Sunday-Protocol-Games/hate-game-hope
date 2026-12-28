@@ -29,7 +29,10 @@ export function thingAt(game, x, y) {
       ...thing,
       area: thing.area ?? (thing.isHere && guide ? [guide[0] - 9, guide[1] - 30, 18, 32] : null),
     })),
-    ...exits.map((exit) => ({ ...exit, isExit: true, area: exit.picture ?? exit.area })),
+    // A door is what's painted, and the floor in it as well: nobody who clicks there means "and stand in the doorway".
+    ...exits.flatMap((exit) =>
+      [exit.picture, exit.area].map((area) => ({ ...exit, isExit: true, area })),
+    ),
   ].filter(
     // What covers the whole floor (forty people with carts) mustn't be in the way of walking on it.
     ({ area, isAllOver }) => area && !(isAllOver && canWalk) && isInside(area, x, y),
