@@ -4,8 +4,8 @@
 
                       A Humans & Tax Evasion Adventure
 
-                    THE COMPLETE WALKTHROUGH, version 1.1
-                             for game version 0.2.1
+                    THE COMPLETE WALKTHROUGH, version 1.2
+                             for game version 0.3.0
 
 ===============================================================================
 
@@ -42,6 +42,28 @@ are free, and they start out vague on purpose.
   there. Click or tap a thing in the picture, or
   "Do ...", and choose. Where somebody wants a word, there are words to choose
   from, and some of them are wrong.
+
+THE PERMIT
+
+  A new game begins with an attendant, who names a level and an animal and
+  wants a word. The words are on page 18 of the handbook, SO YOU HAVE PARKED.
+  Here they all are, for those whose handbook has been eaten:
+
+                  Leopard    Lion       Wolf
+      Level 1     pillar     lantern    mitten
+      Level 2     paddle     ribbon     kettle
+      Level 3     biscuit    gravy      button
+      Level 4     coupon     string     marble
+      Level 5     thimble    puddle     trombone
+      Level 6     pepper     velvet     mustard
+      Level 7     acorn      ladder     turnip
+      Level 8     stapler    custard    raincoat
+      Level 9     muffler    pickle     spoon
+
+  It's a different one each time. A wrong answer costs nothing; he just asks
+  for another. Or press "I have the cracked version", which costs nothing
+  either, and has a snake in it. There are no points in it, whichever you do.
+  I looked.
 
 
 ===============================================================================

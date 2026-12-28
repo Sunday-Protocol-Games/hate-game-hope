@@ -6,10 +6,13 @@ import { bea } from '../../content/art/bea.js';
 import { virgil } from '../../content/art/crowd.js';
 import { goodbye, hello, remarks } from '../../content/david.js';
 import { deaths } from '../../content/deaths.js';
+import { ditch } from '../../content/ditch.js';
+import { attendant } from '../../content/permits.js';
 import { paintings } from '../../content/remaster/paintings.js';
 import { figures } from '../../content/remaster/figures.js';
 import * as title from '../../content/scenes/title.js';
 import { STAMPS } from '../../content/ticket.js';
+import { drawIntro, INTRO_SIZE } from '../picture/intro.js';
 import { Picture, SIZE, TOP } from '../picture/index.js';
 import { HEIGHT, Pen, WIDTH } from '../picture/pen.js';
 import { paintAll, Remaster } from '../picture/remaster.js';
@@ -19,6 +22,7 @@ import { make, Windows } from '../window/index.js';
 import { Game } from '../world/game.js';
 import { world } from '../world/index.js';
 import { choicesFor, choicesWith, offersFor, thingAt, thingsHere } from './choices.js';
+import { answer, askFor, question } from './permit.js';
 import { Saves, SLOTS } from './saves.js';
 
 const STYLE = new URL('../window/window.css', import.meta.url).href;
@@ -64,6 +68,7 @@ export class Machine {
   #sound = new Sound();
   #saves = new Saves();
   #game = null; // nothing yet: that's the title
+  #intro = null; // the pirates', while it's showing
   #events = [];
   #scene = title;
   #strokes = 0;
@@ -306,6 +311,7 @@ export class Machine {
   }
 
   #show() {
+    if (this.#intro) return this.#playIntro();
     const game = this.#game;
     const isPainted = this.#picture.isPainted;
     const time = this.#still.matches ? 0 : this.#time;
@@ -799,6 +805,7 @@ export class Machine {
   // From one game to another
 
   #showTitle() {
+    this.#closeIntro();
     this.#game = null;
     this.#events = [];
     this.#scene = title;
@@ -809,12 +816,96 @@ export class Machine {
     this.#sound.play(title.tune);
     const { kept } = this.#saves;
     const again = () => this.#showTitle();
-    const buttons = [{ label: 'New game', does: () => this.#showHello(() => this.#begin()) }];
+    const buttons = [{ label: 'New game', does: () => this.#askPermit() }];
     if (kept && !kept.state.isOver)
       buttons.unshift({ label: 'Carry on', does: () => this.#resume(kept.state) });
     if (!this.#saves.isEmpty)
       buttons.push({ label: 'Restore', does: () => this.#showRestore(again) });
     this.#openWindow({ kind: 'title', title: 'Abandon Hope, All Ye Who Park Here', buttons });
+  }
+
+  /** Copy protection: see permit.js. Whoever carries on with a game has been asked already. */
+  #askPermit(said = null, last = null, tries = 0) {
+    const asked = askFor(last);
+    const text = [said, question(asked), tries ? null : attendant.where].filter(Boolean);
+    this.#log(text.join(' '));
+    this.#openWindow({
+      kind: 'permit',
+      title: attendant.title,
+      text,
+      field: { label: attendant.field },
+      buttons: [
+        {
+          label: attendant.show,
+          does: (word) => {
+            const { isRight, says } = answer(asked, word, tries);
+            if (!isRight) return this.#askPermit(says, asked, tries + 1);
+            this.#sound.effect('stamp');
+            this.#openWindow({
+              title: attendant.title,
+              text: says,
+              buttons: [{ label: 'Go in', does: () => this.#welcome() }],
+              back: () => this.#welcome(),
+            });
+          },
+        },
+        { label: attendant.cracked, does: () => this.#showIntro() },
+      ],
+      back: () => this.#showTitle(),
+    });
+  }
+
+  #welcome() {
+    this.#closeIntro();
+    this.#showHello(() => this.#begin());
+  }
+
+  /** The pirates' own title, in front of everybody else's. It has a canvas of its own, and always looks like 1990. */
+  #showIntro() {
+    const [width, height] = INTRO_SIZE;
+    const canvas = make('canvas', { width, height, className: 'intro' });
+    canvas.setAttribute('aria-hidden', 'true'); // a screen reader has all of the boasting in the log
+    this.#over.prepend(canvas); // behind the windows
+    this.#intro = { canvas, context: canvas.getContext('2d', { alpha: false }), from: this.#time };
+    this.#intro.stopped = this.#still.matches ? 4 : null; // by then there's something to see
+    this.#sound.play('ditch');
+    this.#log(`${ditch.scroll.toLowerCase()} ${ditch.plain}`);
+    this.#offerStart();
+  }
+
+  #offerStart() {
+    const isStill = this.#intro.stopped !== null;
+    const start = () => this.#welcome();
+    this.#openWindow({
+      kind: 'ditch',
+      title: ditch.title,
+      text: ditch.plain,
+      buttons: [
+        { label: ditch.start, does: start },
+        {
+          label: isStill ? ditch.moving : ditch.still,
+          does: () => {
+            const passed = this.#time - this.#intro.from;
+            if (isStill) this.#intro.from = this.#time - this.#intro.stopped;
+            this.#intro.stopped = isStill ? null : passed;
+            this.#offerStart();
+          },
+        },
+      ],
+      back: start,
+    });
+  }
+
+  #playIntro() {
+    const { context, from, stopped } = this.#intro;
+    drawIntro(context, stopped ?? this.#time - from, stopped !== null);
+  }
+
+  #closeIntro() {
+    if (!this.#intro) return;
+    this.#intro.canvas.remove();
+    this.#intro = null;
+    this.#sound.play(title.tune);
   }
 
   #showHello(then) {

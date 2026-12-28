@@ -74,6 +74,14 @@ Read [`src/sound/chords.js`](../src/sound/chords.js) for what a note is, and [`c
 
 Everything that happens is words first. The windows are ordinary elements, and what they say goes into a log that a screen reader reads out. Every place lists what's in it under "Do …", so nobody needs to know where in the picture a thing is. Whoever has asked their computer for less motion gets pictures that hold still.
 
+### …how copy protection worked, and why it didn't
+
+In 1990 a game would ask for a word that was only printed in its manual, because a disk was easy to copy and a book wasn't. Then somebody took the question out of the program, put a title of their own in front, and that was that. We've built both halves. [`src/machine/permit.js`](../src/machine/permit.js) asks the question, and has something to say to every answer. Look at `answer`: the words are lying there in [`content/permits.js`](../content/permits.js), where anybody can read them, and in a program on somebody else's computer they always are. The game is free, so it doesn't matter, and there's a button that skips the whole thing.
+
+### …how the pirates' title moves
+
+[`src/picture/intro.js`](../src/picture/intro.js) draws it again in every frame, from nothing but the time. The line of text is one sine wave: every letter asks how far across it is, and goes up or down by that much. The snake is the same wave, and so is most of what was on such screens. Only the letters that can be seen are drawn. Whoever has asked for less motion gets it standing still, and there's a button for everybody else.
+
 ### …how to test a story
 
 [`test/way.test.js`](../test/way.test.js) plays the whole thing from the walkthrough. [`test/world.test.js`](../test/world.test.js) goes everywhere and tries every verb on everything. When it was first run, it found a door that opened into traffic.

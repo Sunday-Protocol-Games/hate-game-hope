@@ -88,7 +88,7 @@ export class Sound {
   async setOrchestra(on) {
     if (on === this.#wantsOrchestra) return;
     this.#wantsOrchestra = on;
-    if (!this.#audio || !this.#tune) return;
+    if (!this.#audio || !this.#tune || this.#tune.isOnlyOld) return;
     const { speed, melody } = this.#tune;
     if (on) {
       const at = (this.#round * melody.long + this.#step) / speed;
@@ -111,7 +111,7 @@ export class Sound {
     this.#silence();
     this.#orchestra.stop();
     if (!tune) return;
-    if (this.#wantsOrchestra) {
+    if (this.#wantsOrchestra && !tune.isOnlyOld) {
       if (await this.#orchestra.play(this.#name)) return;
       // The recording can't be had. There's always the other band.
       if (tune !== this.#tune || this.#isPlaying || this.#orchestra.position !== null) return;

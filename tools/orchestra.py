@@ -190,7 +190,7 @@ def main():
     told = ask.parse_args()
     script = """const [{ tunes }, { STYLES }, { melodyOf }] = await Promise.all(
         ['./content/tunes.js', './src/sound/styles.js', './src/sound/chords.js'].map((file) => import(file)));
-        console.log(JSON.stringify(Object.fromEntries(Object.entries(tunes).map(([name, tune]) =>
+        console.log(JSON.stringify(Object.fromEntries(Object.entries(tunes).filter(([, tune]) => !tune.isOnlyOld).map(([name, tune]) =>
         [name, { ...tune, melody: melodyOf(tune.lead), pattern: STYLES[tune.style] }]))));"""
     ran = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, check=True, capture_output=True)
     tunes = json.loads(ran.stdout)

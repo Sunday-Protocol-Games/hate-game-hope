@@ -268,6 +268,103 @@ label input {
   display: none;
 }
 
+/* The pirates' title lies over everything, and their window is only the foot of it. */
+
+.intro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.intro ~ .look {
+  display: none;
+}
+
+.over .window.ditch {
+  top: auto;
+  bottom: 2cqh;
+  translate: -50% 0;
+  width: 94cqw;
+  max-width: 94cqw;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  text-align: center;
+}
+
+.over .window.ditch h2 {
+  display: none;
+}
+
+.over .window.ditch .buttons {
+  justify-content: center;
+}
+
+.over .window.ditch .buttons button {
+  border: 2px solid #8df0c8;
+  border-radius: 0;
+  background: #07040f;
+  color: #8df0c8;
+}
+
+.over .window.ditch .buttons button:focus {
+  outline-color: #ffe45c;
+  background: #8df0c8;
+  color: #07040f;
+}
+
+/* The attendant's window has a line to type on, and two buttons that must both be seen at once. */
+
+.permit {
+  width: min(94cqw, 25em);
+}
+
+.permit label {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.permit label input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+@container (max-width: 480px) {
+  /* However much he says, the line to type on stays in sight, and the words scroll behind it. */
+  .permit label {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+  }
+
+  .new .permit label {
+    background: #f1e2bf;
+  }
+
+  .permit p {
+    margin-bottom: 0.35em;
+  }
+
+  .permit .body {
+    padding-top: 0.4em;
+  }
+
+  .permit .buttons {
+    flex-wrap: nowrap;
+    padding-inline: 0.5em;
+  }
+
+  .permit .buttons button {
+    padding-inline: 0.4em;
+  }
+}
+
 /* A death is a parking ticket: a yellow stub, torn off along the left. */
 
 .death {

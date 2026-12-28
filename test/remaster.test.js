@@ -74,8 +74,9 @@ test('everybody has been drawn again, and is on the sheet', async () => {
 });
 
 test('the orchestra has every tune, and is never out of step with the band of 1990', () => {
-  assert.deepEqual(Object.keys(LENGTHS).sort(), Object.keys(tunes).sort());
-  for (const [name, { lead, speed }] of Object.entries(tunes)) {
+  const both = Object.entries(tunes).filter(([, { isOnlyOld }]) => !isOnlyOld);
+  assert.deepEqual(Object.keys(LENGTHS).sort(), both.map(([name]) => name).sort());
+  for (const [name, { lead, speed }] of both) {
     assert.ok(existsSync(new URL(`../content/music/${name}.mp3`, import.meta.url)), name);
     const times = (LENGTHS[name] * speed) / melodyOf(lead).long;
     assert.ok(Math.abs(times - Math.round(times)) < 0.001, `${name}: ${times} times through`);

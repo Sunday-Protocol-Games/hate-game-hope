@@ -25,6 +25,7 @@ It's a picture adventure of the kind that came on seven floppy disks, if you wer
 
 - 27 places, nine stamps, 179 points, and one very small cow
 - **Two versions in one.** It starts in the new one, repainted and with an orchestra. The button that says *1990* goes back to sixteen colors (we checked) and to a band that's one small chip doing its best. It doesn't miss a beat
+- **Copy protection,** as in 1990: before you go in, you look up a word in the manual. There's also a button that says *I have the cracked version*, with the compliments of Ditch Seven, who are very proud of having cracked a free game
 - Music: an eight-hundred-year-old tune about the end of the world, as a bossa nova
 - **No typing needed.** Click where you'd like to be, and she walks there. Click or tap a thing, and it says what can be done with it. It works on a phone, with a keyboard alone, and with a screen reader
 - You can't get stuck. The game says so, and it's been tested
@@ -34,6 +35,8 @@ It's a picture adventure of the kind that came on seven floppy disks, if you wer
 
 *What was on the box, and what was in it. It was always like that.*
 
+![The title that the pirates put in front: DITCH SEVEN, in letters of fire, a snake in a burglar's mask, and a line of boasting that waves](docs/pictures/ditch.png)
+
 ## Then, and now
 
 | 1990 | The new version |
@@ -42,6 +45,12 @@ It's a picture adventure of the kind that came on seven floppy disks, if you wer
 | ![Two people in a car, made of very large squares](docs/pictures/car-1990.png) | ![The same two people, and you can see what they're thinking](docs/pictures/car-new.png) |
 
 The new pictures know nothing about the game. The old one is still being drawn underneath, where nobody sees it, and it's the old one that knows what's in front of what. So it is with most remasters, and with a good many people.
+
+## The handbook
+
+![Four pages of the handbook: the yellow cover, with a parking structure that goes down like a drill and a blue 9 that somebody has circled; a restaurant table by candlelight, with one chair empty; a dog with three heads and what each of them would like; and the monthly permits, on red, so that nobody can copy them](docs/pictures/manual.jpg)
+
+There's a [handbook](manual/hope-manual.pdf), *So You Have Parked*, as there used to be one in the box. Dan left it under his napkin, and Bea has been through it with a red pen while she waited, so the game begins where page 23 ends. You'll want page 18 at the gate. There's a [booklet](manual/hope-manual-booklet.pdf) too, to print, fold and staple. Its words and numbers are read from the game's own files when it's made, so they can't be wrong.
 
 ## Play it
 
@@ -66,6 +75,7 @@ This is a real game in plain JavaScript, small enough to read in an evening, and
 | how a remaster is laid over a game that doesn't know it has one | [`src/picture/remaster.js`](src/picture/remaster.js) |
 | how to change orchestras in the middle of a bar | [`src/sound/orchestra.js`](src/sound/orchestra.js), [`art/score.toml`](art/score.toml) |
 | how a browser plays a tango out of nothing | [`src/sound/index.js`](src/sound/index.js) |
+| how pirates made their letters wave | [`src/picture/intro.js`](src/picture/intro.js) |
 | how you test a story | [`test/way.test.js`](test/way.test.js) |
 
 ![A garden under one lamp, on a ledge in the dark](docs/pictures/garden.png)

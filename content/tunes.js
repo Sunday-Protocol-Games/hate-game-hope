@@ -16,6 +16,15 @@ const THEME =
 const THEME_CHORDS = ['C', 'Em', 'Am', 'Am', 'F', 'Dm', 'G', 'C'];
 
 export const tunes = {
+  // The pirates' one. It's the same old tune, a good deal faster, and only the band of 1990 would play it.
+  ditch: {
+    speed: 11,
+    style: 'chip',
+    voice: 'organ',
+    lead: `${DIES} ${DIES_ANSWER}`,
+    chords: ['Dm', 'Am', 'Dm', 'Gm', 'Dm', 'F', 'C', 'A7', 'Dm'],
+    isOnlyOld: true,
+  },
   title: {
     speed: 4.6,
     style: 'slow',
