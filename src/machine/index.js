@@ -1070,6 +1070,31 @@ export class Machine {
     this.#ready.catch(() => {}); // `power` is who tells
     root.append(style, over);
     this.#parts.screen.after(this.#layer);
+    this.#coverPicture();
+  }
+
+  /**
+   * The layer lies on the picture and nowhere else. A page may put the picture in the middle of something much wider (the
+   * console does), and windows measured by that would be larger than the picture.
+   */
+  #coverPicture() {
+    const { screen } = this.#parts;
+    const cover = () => {
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = screen;
+      if (!offsetWidth) return; // it isn't showing
+      Object.assign(this.#layer.style, {
+        inset: `${offsetTop}px auto auto ${offsetLeft}px`,
+        margin: 0,
+        width: `${offsetWidth}px`,
+        height: `${offsetHeight}px`,
+      });
+    };
+    // It moves when it's resized, and when what it's in is.
+    const observer = new ResizeObserver(cover);
+    observer.observe(screen);
+    if (screen.offsetParent) observer.observe(screen.offsetParent);
+    this.#ending.signal.addEventListener('abort', () => observer.disconnect());
+    cover();
   }
 
   #log(text) {

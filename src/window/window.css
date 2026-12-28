@@ -101,7 +101,18 @@ input {
   }
 }
 
-/* The windows. */
+/*
+ * The windows. Their letters are the size of the picture's own on a small picture. On a large one that would be a shout,
+ * and the windows, which are measured in letters, would cover everything: so there the letters stop at 24px, and only
+ * grow again, half as fast, when the picture is enormous. A frame is measured in the dots of a letter, ten to a line.
+ */
+
+.window,
+.tag {
+  --text: clamp(16px, 100cqw / 32, max(24px, 100cqw / 60));
+  --dot: calc(var(--text) / 10);
+  font-size: var(--text);
+}
 
 .window {
   position: absolute;
@@ -114,11 +125,11 @@ input {
   display: flex;
   flex-direction: column;
   background: #fff;
-  border: max(2px, 100cqw / 320) solid #000;
+  border: max(2px, var(--dot)) solid #000;
   box-shadow:
-    inset 0 0 0 max(2px, 100cqw / 320) #fff,
-    inset 0 0 0 max(4px, 100cqw / 160) #a00,
-    max(4px, 100cqw / 80) max(4px, 100cqw / 80) 0 #0009;
+    inset 0 0 0 max(2px, var(--dot)) #fff,
+    inset 0 0 0 max(4px, var(--dot) * 2) #a00,
+    max(4px, var(--dot) * 4) max(4px, var(--dot) * 4) 0 #0009;
   pointer-events: auto;
 }
 
@@ -165,10 +176,10 @@ em {
   align-self: flex-start;
   position: sticky;
   top: 0;
-  width: clamp(66px, 88 * 100cqw / 320 * 0.9, 13em);
-  border: max(2px, 100cqw / 320) solid #a50;
-  outline: max(1px, 100cqw / 640) solid #ff5;
-  outline-offset: calc(max(2px, 100cqw / 320) * -0.7);
+  width: max(66px, 79 * var(--dot));
+  border: max(2px, var(--dot)) solid #a50;
+  outline: max(1px, var(--dot) / 2) solid #ff5;
+  outline-offset: calc(max(2px, var(--dot)) * -0.7);
   image-rendering: pixelated;
 }
 
@@ -369,7 +380,7 @@ label input {
 
 .death {
   background: #ff5;
-  box-shadow: max(4px, 100cqw / 80) max(4px, 100cqw / 80) 0 #0009;
+  box-shadow: max(4px, var(--dot) * 4) max(4px, var(--dot) * 4) 0 #0009;
   border: 0;
   padding-left: 1.1em;
   /* The holes that it was torn along. */
@@ -458,7 +469,7 @@ label input {
   border: 1px solid #000;
   background: #ff5;
   color: #000;
-  font-size: max(14px, 0.8em);
+  font-size: max(14px, 0.8 * var(--text));
   white-space: nowrap;
 }
 
@@ -484,11 +495,11 @@ label input {
 .new .window {
   background: linear-gradient(#fbf1d8, #ecd9b0);
   color: #24140c;
-  border: max(2px, 100cqw / 320) solid #1a0d0a;
+  border: max(2px, var(--dot)) solid #1a0d0a;
   border-radius: 0.35em;
   box-shadow:
-    inset 0 0 0 max(1px, 100cqw / 640) #fff6dc,
-    inset 0 0 0 max(3px, 100cqw / 260) #a9782c,
+    inset 0 0 0 max(1px, var(--dot) / 2) #fff6dc,
+    inset 0 0 0 max(3px, var(--dot) * 1.25) #a9782c,
     0 0.5em 1.6em #000b;
 }
 
